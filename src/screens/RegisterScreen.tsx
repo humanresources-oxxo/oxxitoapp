@@ -2,7 +2,7 @@
 // First-login PIN creation for an employee already in the real roster
 // (no free-text name entry — the name comes from the roster lookup). Asks
 // the birth date first so nobody else can claim the account.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Platform, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
@@ -58,6 +58,16 @@ export function RegisterScreen({
   const [error, setError] = useState('');
   // Registered: the account now waits for its asesor / RH (migration 39).
   const [enEspera, setEnEspera] = useState(false);
+  // Puestos whose first PIN comes from RH (migration 39): said right away,
+  // not after typing a PIN. Without a birth date loaded this check counts
+  // nothing (migration 62); with one, the date step answers the same.
+  const [rhAsigna, setRhAsigna] = useState(false);
+  useEffect(() => {
+    if (pideFecha) return;
+    verificarFecha(empNum, '')
+      .then((st) => st === 'rh_asigna_pin' && setRhAsigna(true))
+      .catch(() => {});
+  }, [empNum, pideFecha]);
   const len = regPin.length;
   const iso = fechaIso(fecha);
   const ready = paso === 'fecha' ? !!iso : len === 4;
@@ -88,6 +98,10 @@ export function RegisterScreen({
       setLoading(false);
       if (st === null || st === 'ok') {
         setPaso('pin');
+        return;
+      }
+      if (st === 'rh_asigna_pin') {
+        setRhAsigna(true);
         return;
       }
       setError(MENSAJES[st] || 'No pudimos revisar tu fecha. Intenta de nuevo.');
@@ -121,6 +135,33 @@ export function RegisterScreen({
       setLoading(false);
     }
   };
+
+  if (rhAsigna) {
+    return (
+      <View style={styles.screen}>
+        <View style={[styles.body, { paddingTop: Platform.OS === 'ios' ? 8 : 4 }]}>
+          <StepsHeader active={1} onBack={onBack} />
+          <ScrollView contentContainerStyle={styles.esperaScroll} showsVerticalScrollIndicator={false}>
+            <View style={styles.espera}>
+              <View style={styles.esperaOso}>
+                <Bear size={92} glow="rgba(227,6,19,.10)" />
+              </View>
+              <Text style={[styles.title, styles.centro]}>Tu PIN te lo da RH</Text>
+              <Text style={[styles.sub, styles.centro]}>
+                Por tu puesto, Recursos Humanos te asigna tu primer PIN. Pídeselo y entra con tu número {empNum} y ese PIN; la
+                app te pedirá cambiarlo por uno tuyo.
+              </Text>
+            </View>
+          </ScrollView>
+        </View>
+        <SafeAreaView edges={['bottom']} style={styles.cta}>
+          <OxButton onPress={onBack} icon={<Icon name="check" size={19} color={colors.white} />}>
+            Entendido
+          </OxButton>
+        </SafeAreaView>
+      </View>
+    );
+  }
 
   if (enEspera) {
     // Centered, with the mascot and what happens next, so the screen does not
