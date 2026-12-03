@@ -192,7 +192,7 @@ function ProfileBody({
         </View>
 
         <Pressable accessibilityRole="button" style={styles.logoutButton} onPress={logout}>
-          <Icon name="logout" size={19} color={colors.oxRed} />
+          <Icon name="logout" size={19} color={colors.oxRedDark} />
           <Text style={styles.logoutText}>Cerrar sesión</Text>
         </Pressable>
       </ScrollView>
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   profileRole: {
     fontFamily: fontFamily.semibold,
     fontSize: 13.5,
-    color: 'rgba(255,255,255,.86)',
+    color: colors.white,
     marginTop: 3,
   },
   infoGrid: {
@@ -416,16 +416,19 @@ const styles = StyleSheet.create({
     width: '48%',
     minHeight: 58,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,.18)',
+    // A dark tint (not a white one) so the white text keeps 4.5:1 contrast
+    // even over the lighter end of the red gradient.
+    backgroundColor: 'rgba(70,0,0,.18)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,.28)',
+    borderColor: 'rgba(255,255,255,.22)',
     paddingHorizontal: 12,
     justifyContent: 'center',
   },
   infoLabel: {
     fontFamily: fontFamily.bold,
-    fontSize: 12,
-    color: 'rgba(255,255,255,.72)',
+    fontSize: 12.5,
+    letterSpacing: 0.3,
+    color: 'rgba(255,255,255,.92)',
     textTransform: 'uppercase',
   },
   infoValue: {
@@ -508,7 +511,7 @@ const styles = StyleSheet.create({
   logoutText: {
     fontFamily: fontFamily.extrabold,
     fontSize: 14.5,
-    color: colors.oxRed,
+    color: colors.oxRedDark,
   },
   modalBackdrop: {
     flex: 1,

@@ -245,9 +245,9 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     borderRadius: radii.pill,
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontFamily: fontFamily.bold,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.ink2,
   },
   filterTextActive: {
@@ -312,12 +312,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     fontFamily: fontFamily.bold,
-    fontSize: 12,
-    color: colors.oxRed,
+    fontSize: 12.5,
+    color: colors.oxRedDark,
   },
   contactArea: {
     fontFamily: fontFamily.bold,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.oxRed,
     marginTop: 2,
   },
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   metaText: {
     flex: 1,
     fontFamily: fontFamily.semibold,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.ink2,
   },
   modalBackdrop: {

@@ -3,7 +3,7 @@
 // own numbers (vacation days, unread avisos, open votaciones) — and the
 // management tools of the puestos with permissions go in one list below.
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BearAvatar } from '../components/Bear';
@@ -69,6 +69,7 @@ export function HomeScreen({
   pendingAltas = 0,
   vacationDays = null,
 }: HomeScreenProps) {
+  const estrecho = useWindowDimensions().width < 360;
   const herramientas: Herramienta[] = [
     // The most important one: first and highlighted.
     ...(showResumen ? [{ title: 'Resumen de plaza', desc: 'Vacantes, bajas y uso de estructura', icon: 'grid', target: 'resumen' as const, destacada: true }] : []),
@@ -128,14 +129,16 @@ export function HomeScreen({
         ) : null}
 
         <Text style={styles.sectionTitle}>Para ti</Text>
-        <View style={styles.tiles}>
+        <View style={[styles.tiles, estrecho && styles.tilesEstrecho]}>
           <Tile
+            estrecho={estrecho}
             icon="plane"
             value={dias ?? undefined}
             label={dias === null ? 'Mis vacaciones' : dias === '1' ? 'día de vacaciones' : 'días de vacaciones'}
             onPress={() => onOpenTab('vacaciones')}
           />
           <Tile
+            estrecho={estrecho}
             icon="bell"
             value={String(unreadNotices)}
             label={unreadNotices === 1 ? 'aviso sin leer' : 'avisos sin leer'}
@@ -144,6 +147,7 @@ export function HomeScreen({
           />
           {pendingVotes !== null ? (
             <Tile
+              estrecho={estrecho}
               icon="check"
               value={String(pendingVotes)}
               label={pendingVotes === 1 ? 'votación por votar' : 'votaciones por votar'}
@@ -196,10 +200,12 @@ export function HomeScreen({
 }
 
 // Compact: icon and number on one line, the label below. Without a number
-// (vacations not loaded yet) the label is the title.
-function Tile({ icon, value, label, highlight, onPress }: { icon: string; value?: string; label: string; highlight?: boolean; onPress: () => void }) {
+// (vacations not loaded yet) the label is the title. On phones under 360 px
+// (iPhone SE) the padding shrinks so "vacaciones" / "votaciones" fit on a
+// line instead of being cut mid-word.
+function Tile({ icon, value, label, highlight, estrecho, onPress }: { icon: string; value?: string; label: string; highlight?: boolean; estrecho?: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${value} ${label}` : label} style={[styles.tile, highlight && styles.tileOn]} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${value} ${label}` : label} style={[styles.tile, estrecho && styles.tileEstrecho, highlight && styles.tileOn]} onPress={onPress}>
       <View style={styles.tileTop}>
         {highlight ? (
           <LinearGradient colors={gradients.oxGrad.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.tileIcon}>
@@ -216,7 +222,7 @@ function Tile({ icon, value, label, highlight, onPress }: { icon: string; value?
           </Text>
         ) : null}
       </View>
-      <Text style={[styles.tileLabel, !value && styles.tileLabelSolo]} numberOfLines={2}>
+      <Text style={[styles.tileLabel, !value && styles.tileLabelSolo, !value && estrecho && styles.tileLabelSoloEstrecho]} numberOfLines={2}>
         {label}
       </Text>
     </Pressable>
@@ -270,6 +276,7 @@ const styles = StyleSheet.create({
   recentText: { flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: 13.5, color: colors.ink },
   sectionTitle: { fontFamily: fontFamily.titulo, fontSize: 17, color: colors.ink, marginTop: 22, marginBottom: 10 },
   tiles: { flexDirection: 'row', gap: 10 },
+  tilesEstrecho: { gap: 8 },
   tile: {
     flex: 1,
     minHeight: 86,
@@ -279,13 +286,15 @@ const styles = StyleSheet.create({
     padding: 12,
     ...sombraVidrio,
   },
+  tileEstrecho: { paddingHorizontal: 8 },
   tileOn: { backgroundColor: 'rgba(255,255,255,.88)' },
   tileTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tileIcon: { width: 32, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   tileIconOff: { backgroundColor: 'rgba(36,26,23,.06)' },
   tileValue: { flexShrink: 1, fontFamily: fontFamily.titulo, fontSize: 24, lineHeight: 30, letterSpacing: -0.2, color: colors.ink },
-  tileLabel: { fontFamily: fontFamily.semibold, fontSize: 12.5, lineHeight: 16, color: colors.ink2, marginTop: 8 },
+  tileLabel: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 17, color: colors.ink2, marginTop: 8 },
   tileLabelSolo: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 18, color: colors.ink },
+  tileLabelSoloEstrecho: { fontSize: 13, lineHeight: 17 },
   list: {
     borderRadius: 24,
     ...vidrio,

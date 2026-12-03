@@ -1,7 +1,7 @@
 // src/navigation/MainTabsNavigator.tsx
 // Lightweight post-login tabs without adding a navigation dependency.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Linking, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -67,6 +67,9 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
 
   // The red bubble of the tab bar slides from one tab to the next.
   const [anchoTabs, setAnchoTabs] = useState(0);
+  // Phones under 360 px wide (iPhone SE): less side margin so "Directorio"
+  // fits whole instead of "Director…".
+  const estrecho = useWindowDimensions().width < 360;
   const burbuja = useRef(new Animated.Value(0)).current;
   const indiceTab = Math.max(0, TABS.findIndex((t) => t.key === activeTab));
   useEffect(() => {
@@ -330,8 +333,8 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
         />
       ) : null}
       {esPestana(activeTab) ? (
-        <SafeAreaView edges={['bottom']} style={styles.tabSafe}>
-          <Vidrio style={styles.tabBar}>
+        <SafeAreaView edges={['bottom']} style={[styles.tabSafe, estrecho && styles.tabSafeEstrecho]}>
+          <Vidrio style={[styles.tabBar, estrecho && styles.tabBarEstrecho]}>
             <View style={styles.tabFila} accessibilityRole="tablist" onLayout={(e) => setAnchoTabs(e.nativeEvent.layout.width)}>
               {anchoTabs > 0 ? (
                 <Animated.View
@@ -359,7 +362,7 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
                       <Icon name={tab.icon} size={21} color={active ? colors.white : colors.ink2} strokeWidth={active ? 2.1 : 1.8} />
                       {tab.key === 'notifications' && unreadNotices > 0 && !active ? <View style={styles.tabBadge} /> : null}
                     </View>
-                    <Text style={[styles.tabLabel, active && styles.tabLabelActive]} numberOfLines={1}>
+                    <Text style={[styles.tabLabel, estrecho && styles.tabLabelEstrecho, active && styles.tabLabelActive]} numberOfLines={1}>
                       {tab.label}
                     </Text>
                   </Pressable>
@@ -390,12 +393,14 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 6,
   },
+  tabSafeEstrecho: { paddingHorizontal: 8 },
   // A floating capsule of frosted glass.
   tabBar: {
     borderRadius: 36,
     paddingHorizontal: 6,
     ...sombraVidrio,
   },
+  tabBarEstrecho: { paddingHorizontal: 2 },
   tabFila: { flexDirection: 'row' },
   tabButton: {
     flex: 1,
@@ -433,10 +438,11 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontFamily: fontFamily.bold,
-    fontSize: 12,
-    letterSpacing: -0.3,
+    fontSize: 12.5,
+    letterSpacing: -0.2,
     color: colors.ink2,
   },
+  tabLabelEstrecho: { fontSize: 12, letterSpacing: -0.4 },
   tabLabelActive: {
     color: colors.oxRed,
   },

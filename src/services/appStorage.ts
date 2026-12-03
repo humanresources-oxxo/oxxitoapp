@@ -25,6 +25,9 @@ export const storageKeys = {
   faqGuardadas: 'oxxito:faqGuardadas',
   // Screens already counted today (services/uso.ts), so each counts once a day.
   usoHoy: 'oxxito:usoHoy',
+  // The Avisos en tu celular card folded to one line, for the state it was
+  // folded in (it opens again when that state changes).
+  avisosCelularPlegado: 'oxxito:avisosCelularPlegado',
 };
 
 export async function getBoolean(key: string) {

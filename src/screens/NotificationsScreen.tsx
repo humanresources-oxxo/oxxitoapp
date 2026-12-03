@@ -249,7 +249,9 @@ function NoticeCard({ notice, onPress }: { notice: Notice; onPress: () => void }
       <View style={styles.cardCopy}>
         <View style={styles.cardTop}>
           <Text style={[styles.noticeKind, { color: acento[meta.accent] }]}>{meta.label}</Text>
-          <Text style={styles.noticeDate}>{notice.date}</Text>
+          <Text style={styles.noticeDate} numberOfLines={1}>
+            {notice.date}
+          </Text>
         </View>
         <Text style={styles.noticeTitle}>{notice.title}</Text>
         {notice.body ? (
@@ -415,9 +417,9 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     borderRadius: radii.pill,
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
@@ -428,7 +430,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontFamily: fontFamily.bold,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.ink2,
   },
   filterTextActive: {
@@ -482,22 +484,26 @@ const styles = StyleSheet.create({
   cardCopy: {
     flex: 1,
   },
+  // Kind and date on one line; on a narrow phone the date drops below whole.
   cardTop: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    columnGap: 8,
+    rowGap: 2,
     marginBottom: 4,
   },
   noticeKind: {
     fontFamily: fontFamily.extrabold,
-    fontSize: 12,
+    fontSize: 12.5,
+    letterSpacing: 0.2,
     color: colors.oxRed,
     textTransform: 'uppercase',
   },
   noticeDate: {
     fontFamily: fontFamily.bold,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.ink3,
   },
   noticeTitle: {
@@ -558,7 +564,7 @@ const styles = StyleSheet.create({
   },
   detailDate: {
     fontFamily: fontFamily.bold,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.ink3,
     marginTop: 8,
   },
@@ -583,7 +589,7 @@ const styles = StyleSheet.create({
   priorityText: {
     flex: 1,
     fontFamily: fontFamily.bold,
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: colors.ink,
   },
