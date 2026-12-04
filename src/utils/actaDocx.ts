@@ -9,19 +9,19 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 export const VACIO = '______________';
 export const PARTICIPANTES = 4;
 
-export type ActaTipo = 'administrativa' | 'probidad' | 'ultimatum' | 'retroalimentacion' | 'hechos' | 'renuncia';
+export type ActaTipo = 'administrativa' | 'probidad' | 'ultimatum' | 'retroalimentacion' | 'hechos' | 'renuncia' | 'rescision';
 
 export const PRESENTES = Array.from({ length: PARTICIPANTES }, (_, i) => [`participante${i + 1}`, `funcionP${i + 1}`]).flat();
 
 export const CAMPOS = ['tipo', 'tienda', 'ciudad', 'domicilio', 'cp', 'municipio', 'fecha', 'horaInicio', 'representante', 'funcion',
   'trabajador', 'numEmpleado', 'puesto', 'horaEntrada', 'horaSalida', 'fechaIngreso', 'testigo1', 'testigo2',
-  ...PRESENTES, 'fechaHechos', 'falta', 'hechos', 'manifiesta', 'compromisos', 'horaCierre', 'copia'] as const;
+  ...PRESENTES, 'fechaHechos', 'fechasActas', 'falta', 'hechos', 'manifiesta', 'compromisos', 'horaCierre', 'copia'] as const;
 
 export type ActaDatos = Partial<Record<(typeof CAMPOS)[number], string>> & Record<string, string | undefined>;
 
 export const ETIQUETAS: Record<string, string> = { tienda: 'Tienda', fecha: 'Fecha', representante: 'Representante', trabajador: 'Trabajador', puesto: 'Puesto',
   fechaHechos: 'Fecha de los hechos', falta: 'Falta al reglamento', hechos: 'Hechos', participante1: 'Al menos una persona presente',
-  fechaIngreso: 'Fecha de ingreso', municipio: 'Municipio', ciudad: 'Ciudad' };
+  fechaIngreso: 'Fecha de ingreso', municipio: 'Municipio', ciudad: 'Ciudad', fechasActas: 'Fecha(s) del acta' };
 
 type TipoDef = {
   nombre: string;
@@ -30,7 +30,11 @@ type TipoDef = {
   ref?: string;
   cierre?: string;
   carta?: boolean;
+  // Signature block without the FIRMAS title (the rescisión is a notice).
+  sinTituloFirmas?: boolean;
   campos: string[];
+  // Labels that change for this format (the form and the "missing" list).
+  etiquetas?: Record<string, string>;
   obligatorios: string[];
 };
 
@@ -55,6 +59,10 @@ export const TIPOS: Record<ActaTipo, TipoDef> = {
   renuncia: { nombre: 'Renuncia voluntaria', titulo: 'RENUNCIA VOLUNTARIA', carta: true,
     campos: ['ciudad', 'fechaIngreso'],
     obligatorios: ['tienda', 'fecha', 'ciudad', 'trabajador', 'puesto', 'fechaIngreso'] },
+  rescision: { nombre: 'Aviso de rescisión laboral', titulo: 'AVISO DE RESCISIÓN LABORAL', sinTituloFirmas: true,
+    campos: ['ciudad', 'representante', 'fechasActas', 'falta'],
+    etiquetas: { falta: 'Falta en que incurrió (como quedó en el acta)', representante: 'Representante del patrón (firma el aviso)' },
+    obligatorios: ['tienda', 'fecha', 'ciudad', 'representante', 'trabajador', 'fechasActas', 'falta'] },
 };
 export const TIPOS_ORDEN = Object.keys(TIPOS) as ActaTipo[];
 
@@ -211,6 +219,31 @@ const MODELOS: Record<ActaTipo, (d: ActaDatos, f: Fecha) => Cuerpo> = {
       resumen: null,
     };
   },
+  // Notice to the worker (LFT art. 47 fr. II and 517): the representative
+  // signs it and the worker signs that they received it.
+  rescision(d, f) {
+    const larga = f.dia ? `${f.dia} de ${f.mes} de ${f.anio}` : '';
+    return {
+      parrafos: [
+        { alinear: 'right', negrita: true, despues: 240, runs: [T('ASUNTO: AVISO DE RESCISIÓN LABORAL')] },
+        { alinear: 'right', despues: 360, runs: [C(d.ciudad), T(', Oaxaca, '), C(larga)] },
+        { alinear: 'left', negrita: true, despues: 0, runs: [T('C. '), C(d.trabajador)] },
+        { alinear: 'left', negrita: true, despues: 240, runs: [T('P R E S E N T E.')] },
+        { runs: [T('Por medio de la presente y con fundamento en lo que dispone el artículo 47 fracción II, de la Ley Federal del Trabajo, y toda vez que mediante acta de fecha '),
+          C(d.fechasActas), T(' se consignó que usted incurrió en '), L(d.falta), T(' en el centro de trabajo denominado OXXO '), C(d.tienda),
+          T(', por lo que como representante del patrón, encontrándonos dentro del plazo de un mes que nos permite el artículo 517 de la Ley Federal del Trabajo, le notifico la rescisión del contrato laboral que usted C. '),
+          C(d.trabajador), T(' mantenía con la empresa CADENA COMERCIAL OXXO SA DE CV, sin responsabilidad para el patrón.')] },
+        { runs: [T('Poniendo a su disposición en el departamento de Recursos Humanos de la empresa su finiquito respectivo a que tiene derecho.')] },
+        { alinear: 'center', antes: 360, despues: 0, runs: [T('Atentamente')] },
+      ],
+      firmas: [
+        { rol: 'REPRESENTANTE DEL PATRÓN', nombre: limpio(d.representante) },
+        { rol: 'RECIBE', nombre: limpio(d.trabajador) },
+      ],
+      nota: `Recibe: ${limpio(d.ciudad) || VACIO}, Oaxaca a ${larga || VACIO}.`,
+      resumen: null,
+    };
+  },
 };
 
 function ultimatumDe(d: ActaDatos, f: Fecha, tipo: 'ultimatum' | 'retroalimentacion'): Cuerpo {
@@ -249,7 +282,8 @@ export function nombreArchivo(d: ActaDatos) {
 }
 
 export function faltantes(d: ActaDatos) {
-  return TIPOS[tipoDe(d)].obligatorios.filter((k) => !limpio(d[k])).map((k) => ETIQUETAS[k] || k);
+  const t = TIPOS[tipoDe(d)];
+  return t.obligatorios.filter((k) => !limpio(d[k])).map((k) => (t.etiquetas?.[k] ? t.etiquetas[k].replace(/\s*\(.*\)$/, '') : ETIQUETAS[k] || k));
 }
 
 // ── Word (OOXML) ──
@@ -358,7 +392,7 @@ export function documentXml(d: ActaDatos, { firmas = null }: { firmas?: FirmaDoc
     ? seccionXml(p.runs.map((r) => r.t).join(''))
     : parrafoXml(p.runs.map((r) => runXml(r.t, { campo: r.campo, largo: r.largo, negrita: p.negrita })).join(''),
       { alinear: p.alinear || 'both', ...(p.antes != null ? { antes: p.antes } : {}), ...(p.despues != null ? { despues: p.despues } : {}) }))).join('');
-  const bloqueFirmas = (m.carta ? parrafoXml('', { antes: 120, despues: 0 }) : seccionXml('FIRMAS')) + firmasXml(firmantesCon(m, firmas))
+  const bloqueFirmas = (m.carta || m.sinTituloFirmas ? parrafoXml('', { antes: 120, despues: 0 }) : seccionXml('FIRMAS')) + firmasXml(firmantesCon(m, firmas))
     + (m.nota ? parrafoXml(runXml(m.nota, { color: COLOR_GRIS, tam: 16 }), { alinear: 'left', antes: 160, despues: 0, linea: 240 }) : '');
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'
