@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Platform  } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
-import { ZonaTexto } from '../components/ZonaTexto';
+import { bajo, usePantallaBaja, ZonaTexto } from '../components/ZonaTexto';
 import { BearAvatar } from '../components/Bear';
 import { PinDots } from '../components/PinDots';
 import { OxKeypad } from '../components/OxKeypad';
@@ -16,6 +16,7 @@ import { obtenerLlave } from '../services/sesion';
 import { contactoRecuperarPin } from '../services/directory';
 import { showAlert } from '../utils/alert';
 import { colors, type } from '../theme/tokens';
+import { vibrar } from '../utils/vibrar';
 
 // The lockout grows with each failure (migration 37): 15 min, 1 h, 24 h.
 function tiempoRestante(lockedUntil: string) {
@@ -36,6 +37,7 @@ export function VerifyScreen({
   // Terms already accepted here before: straight into the app.
   onEntrar: () => void;
 }) {
+  const baja = usePantallaBaja();
   const { empNum, pin, setPin, verifiedName, tienda, plaza, puesto, createdAt } = useOnboarding();
   // Session key for avisos and votaciones (migration 35). If it fails, those
   // screens ask for the PIN once later.
@@ -66,6 +68,7 @@ export function VerifyScreen({
     setPin(next);
     setError(false);
     setNuevoError('');
+    if (next.length === 4) vibrar('toque');
     if (next.length === 4 && temporal) {
       setChecking(true);
       changePin(empNum, temporal, next)
@@ -103,6 +106,7 @@ export function VerifyScreen({
             setLockedMessage(lockText(result.lockedUntil));
           } else {
             setError(true);
+            vibrar('error');
           }
           setTimeout(() => setPin(''), 420);
         })
@@ -139,11 +143,11 @@ export function VerifyScreen({
 
         {/* Text scrolls on short screens; the keypad always fits above the button. */}
         <ZonaTexto>
-          <View style={styles.head}>
-            <BearAvatar size={64} />
-            <Text style={[styles.kicker, { marginTop: 16 }]}>{temporal ? 'PIN nuevo' : 'Verificación'}</Text>
-            <Text style={styles.title}>{temporal ? 'Crea tu PIN' : verifiedName ? `Hola, ${verifiedName}` : 'Hola'}</Text>
-            <Text style={[styles.sub, { textAlign: 'center' }]}>
+          <View style={[styles.head, baja && bajo.head]}>
+            <BearAvatar size={baja ? 44 : 64} />
+            {baja ? null : <Text style={[styles.kicker, { marginTop: 16 }]}>{temporal ? 'PIN nuevo' : 'Verificación'}</Text>}
+            <Text style={[styles.title, baja && bajo.title, baja && { marginTop: 8 }]}>{temporal ? 'Crea tu PIN' : verifiedName ? `Hola, ${verifiedName}` : 'Hola'}</Text>
+            <Text style={[styles.sub, baja && bajo.sub, { textAlign: 'center' }]}>
               {temporal
                 ? nuevoError || 'RH te dio un PIN temporal. Elige uno nuevo de 4 dígitos que solo tú sepas.'
                 : lockedMessage ||
@@ -155,7 +159,7 @@ export function VerifyScreen({
             </Text>
           </View>
 
-          <View style={{ marginTop: 22 }}>
+          <View style={{ marginTop: baja ? 12 : 22 }}>
             <PinDots length={len} total={4} error={error || !!nuevoError} />
           </View>
         </ZonaTexto>

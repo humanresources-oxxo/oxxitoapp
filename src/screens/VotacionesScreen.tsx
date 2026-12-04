@@ -32,6 +32,7 @@ import {
 } from '../services/votaciones';
 import { colors, gradients, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
 import { confirmAlert, showAlert } from '../utils/alert';
+import { vibrar } from '../utils/vibrar';
 
 const fechaHora = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
@@ -135,6 +136,7 @@ export function VotacionesScreen({ onBack, onCambio }: { onBack: () => void; onC
     const opcion = v.opciones.find((o) => o.id === eleccion[v.id]);
     if (!opcion) return;
     if (!(await confirmAlert('Confirma tu voto', `Vas a votar por "${opcion.texto}". Tu voto es secreto y no se puede cambiar.`, 'Votar'))) return;
+    vibrar('exito');
     conLlave({
       hacer: (llave) => votar(llave, v.id, opcion.id),
       listo: v.resultadosEnVivo ? 'Tu voto quedó registrado. Ya puedes ver cómo va.' : 'Tu voto quedó registrado. Verás el resultado cuando cierre.',

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Platform, ActivityIndicator  } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
-import { ZonaTexto } from '../components/ZonaTexto';
+import { bajo, usePantallaBaja, useSinSubtitulo, ZonaTexto } from '../components/ZonaTexto';
 import { OxField, OxHint } from '../components/OxField';
 import { OxKeypad } from '../components/OxKeypad';
 import { OxButton } from '../components/OxButton';
@@ -31,6 +31,8 @@ export function LoginScreen({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const full = empNum.length >= MIN;
+  const baja = usePantallaBaja();
+  const sinSub = useSinSubtitulo();
 
   const onKey = (k: string) => setEmpNum((empNum + k).slice(0, MAX));
   const onDel = () => setEmpNum(empNum.slice(0, -1));
@@ -77,13 +79,13 @@ export function LoginScreen({
 
         {/* Text scrolls on short screens; the keypad always fits above the button. */}
         <ZonaTexto>
-          <View style={styles.head}>
-            <Text style={styles.kicker}>Identificación</Text>
-            <Text style={styles.title}>Inicia sesión</Text>
-            <Text style={styles.sub}>Ingresa tu número de empleado para acceder a Conoxxo.</Text>
+          <View style={[styles.head, baja && bajo.head]}>
+            {baja ? null : <Text style={styles.kicker}>Identificación</Text>}
+            <Text style={[styles.title, baja && bajo.title]}>Inicia sesión</Text>
+            {sinSub ? null : <Text style={[styles.sub, baja && bajo.sub]}>Ingresa tu número de empleado para acceder a Conoxxo.</Text>}
           </View>
 
-          <View style={styles.fields}>
+          <View style={[styles.fields, baja && bajo.fields]}>
             <OxField
               icon="badge"
               label="Número de empleado"

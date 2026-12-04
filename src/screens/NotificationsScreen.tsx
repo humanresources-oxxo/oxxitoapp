@@ -1,11 +1,13 @@
 // src/screens/NotificationsScreen.tsx
 // Internal notices center with read/unread state and detail sheet. Avisos can
 // carry up to 3 images (shown in the card, the detail and full screen). RH and
-// Gerente de plaza also publish ("Nuevo aviso") and delete them here.
+// Gerente de plaza also publish ("Nuevo aviso", a floating button down by the
+// thumb, over the tab bar) and delete them here.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, ScrollView, StyleSheet, Text, View, RefreshControl } from 'react-native';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvisoComposer } from '../components/AvisoComposer';
 import { AvisosEnCelular } from '../components/AvisosEnCelular';
 import { BotonEncabezado, Encabezado } from '../components/Encabezado';
@@ -36,6 +38,7 @@ export function NotificationsScreen() {
   const [selected, setSelected] = useState<Notice | null>(null);
   const [viewer, setViewer] = useState<NoticeImage | null>(null);
   const [composer, setComposer] = useState(false);
+  const abajo = useSafeAreaInsets().bottom;
   const [numero, setNumero] = useState('');
   const [canPublish, setCanPublish] = useState(false);
   const [reload, setReload] = useState(0);
@@ -153,7 +156,6 @@ export function NotificationsScreen() {
 
       <Encabezado titulo="Avisos" nota={unreadCount > 0 ? `${unreadCount} sin leer` : 'Todo está al día'}>
         {unreadCount > 0 ? <BotonEncabezado icono="check" texto="Leídos" etiqueta="Marcar todos como leídos" onPress={markAllRead} /> : null}
-        {canPublish ? <BotonEncabezado icono="edit" texto="Nuevo" etiqueta="Nuevo aviso" principal onPress={() => setComposer(true)} /> : null}
       </Encabezado>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersWrap} contentContainerStyle={styles.filters}>
@@ -175,7 +177,7 @@ export function NotificationsScreen() {
         data={filteredNotices}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, canPublish && styles.listConBoton]}
         renderItem={({ item }) => <NoticeCard notice={item} onPress={() => openNotice(item)} />}
         ListHeaderComponent={
           <>
@@ -227,6 +229,15 @@ export function NotificationsScreen() {
             removeNotice(n, true);
           }}
         />
+      ) : null}
+
+      {canPublish ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Nuevo aviso" style={[styles.flotante, { bottom: 98 + abajo }]} onPress={() => setComposer(true)}>
+          <LinearGradient colors={gradients.oxGrad.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.flotanteFondo}>
+            <Icon name="edit" size={19} color={colors.white} strokeWidth={2.1} />
+            <Text style={styles.flotanteTexto}>Nuevo aviso</Text>
+          </LinearGradient>
+        </Pressable>
       ) : null}
 
       <AvisoComposer visible={composer} numeroEmpleado={numero} onClose={() => setComposer(false)} onPublished={refresh} />
@@ -444,6 +455,11 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     gap: 10,
   },
+  // Room so the floating button never covers the last aviso.
+  listConBoton: { paddingBottom: 84 },
+  flotante: { position: 'absolute', right: 16, borderRadius: radii.pill, ...shadows.button },
+  flotanteFondo: { minHeight: 54, borderRadius: radii.pill, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 8, overflow: 'hidden' },
+  flotanteTexto: { fontFamily: fontFamily.extrabold, fontSize: 15.5, color: colors.white },
   card: {
     borderRadius: radii.xl,
     backgroundColor: 'rgba(255,255,255,.84)',

@@ -1,5 +1,8 @@
 import { registerRootComponent } from 'expo';
 
+// First: the system text size on iPhone scales the styles as they are created.
+import './src/utils/escalaTexto';
+
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
