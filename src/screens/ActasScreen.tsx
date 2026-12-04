@@ -1,6 +1,6 @@
 // src/screens/ActasScreen.tsx
 // Actas y Formatos: the RH formats (acta administrativa, probidad, ultimátum,
-// retroalimentación, hechos, renuncia) filled on the phone, signed with the
+// retroalimentación, hechos, renuncia, aviso de rescisión) filled on the phone, signed with the
 // finger, sent to RH by email (with the Word attached and logged in RH's
 // register) or shared as a Word. Same formats and texts as the DashboardsOxxo
 // web page, so both produce the same document.
@@ -95,6 +95,12 @@ const GRUPOS: Array<{ titulo: string; campos: Campo[] }> = [
     campos: [
       { key: 'fechaHechos', label: 'Fecha de los hechos', tipo: 'fecha' },
       { key: 'horaCierre', label: 'Hora de cierre', tipo: 'hora' },
+      {
+        key: 'fechasActas',
+        label: 'Fecha(s) del acta',
+        placeholder: 'Ej. 5 de noviembre y 26 de septiembre de 2026',
+        ayuda: 'Las actas que se levantaron por la falta. Si son varias, escríbelas todas.',
+      },
       { key: 'falta', label: 'Falta al reglamento (proceso) / motivo', placeholder: 'Ej. Resultados de pulsos' },
       {
         key: 'hechos',
@@ -227,6 +233,9 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
   const firmasActuales = claves.map((c) => firmas.find((f) => f && f.clave === c) || null);
   const hayFirmas = firmasActuales.some(Boolean);
 
+  // Some formats name the same field differently (e.g. the rescisión's falta).
+  const etiqueta = (c: Campo) => def.etiquetas?.[c.key] ?? c.label;
+
   const cambiar = (key: string, valor: string) => setForm((f) => ({ ...f, [key]: valor }));
 
   // One step at a time: type, each group of data this format uses, signatures
@@ -250,7 +259,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
   };
   const faltanAqui = (GRUPOS.find((g) => g.titulo === actual.id)?.campos ?? [])
     .filter((c) => visibles.has(c.key) && obligatorios.has(c.key) && !limpio(form[c.key]))
-    .map((c) => c.label);
+    .map((c) => etiqueta(c));
 
   // The CR goes to RH's register, which groups actas by store CR (as the web does).
   const tiendaElegida = useMemo(() => buscarTienda(tiendas, form.tienda), [tiendas, form.tienda]);
@@ -372,7 +381,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
     return (
       <View key={c.key} style={styles.campo}>
         <Text style={styles.label}>
-          {c.label}
+          {etiqueta(c)}
           {obligatorios.has(c.key) ? <Text style={styles.req}> *</Text> : null}
         </Text>
         <View style={[styles.inputWrap, c.tipo === 'largo' && styles.inputWrapLargo, bloqueado && styles.inputBloqueado]}>
@@ -380,7 +389,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
             style={[styles.input, c.tipo === 'largo' && styles.inputLargo]}
             value={valor}
             onChangeText={alCambiar}
-            accessibilityLabel={c.label}
+            accessibilityLabel={etiqueta(c)}
             placeholder={c.placeholder ?? (c.tipo === 'fecha' ? 'DD/MM/AAAA' : c.tipo === 'hora' ? 'HH:MM' : undefined)}
             placeholderTextColor={colors.placeholder}
             editable={!bloqueado}
@@ -490,7 +499,11 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
               );
             })}
           </View>
-          <Text style={styles.ayuda}>{def.carta ? 'La renuncia sale como carta del trabajador, sin membrete.' : `Se genera el formato "${def.nombre}".`}</Text>
+          <Text style={styles.ayuda}>{def.carta
+              ? 'La renuncia sale como carta del trabajador, sin membrete.'
+              : tipo === 'rescision'
+                ? 'Aviso al trabajador con fundamento en los artículos 47 fracción II y 517 de la Ley Federal del Trabajo (plazo de un mes). Firma el representante del patrón y el trabajador firma de recibido.'
+                : `Se genera el formato "${def.nombre}".`}</Text>
           {hayFirmas ? <Text style={styles.ayuda}>El documento ya tiene firmas: para cambiar el tipo, borra las firmas en el paso Firmas.</Text> : null}
         </View>
         ) : null}
@@ -702,7 +715,7 @@ function VistaPrevia({ datos, firmas }: { datos: ActaDatos; firmas: Array<Firma 
           </Text>
         )
       )}
-      {!m.carta ? <Text style={styles.hojaSeccion}>FIRMAS</Text> : null}
+      {!m.carta && !m.sinTituloFirmas ? <Text style={styles.hojaSeccion}>FIRMAS</Text> : null}
       <View style={styles.hojaFirmas}>
         {m.firmas.map((f, i) => {
           const s = firmas[i];
