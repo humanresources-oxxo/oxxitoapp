@@ -35,6 +35,7 @@ import { getJson, setJson, storageKeys } from '../services/appStorage';
 import { colors, gradients, radii, shadows, type, fontFamily, solida, hoja, sombraVidrio } from '../theme/tokens';
 import { votarRespuesta } from '../services/uso';
 import { contactoRecuperarPin } from '../services/directory';
+import { vibrar } from '../utils/vibrar';
 
 
 // The conversation stays on the phone (removed on logout): changing tabs or
@@ -104,6 +105,7 @@ export function ChatHomeScreen({
   const send = async (text = draft) => {
     const question = text.trim();
     if (!question || typing) return;
+    vibrar('toque');
 
     const userMessage: ChatMessage = {
       id: `u-${Date.now()}`,

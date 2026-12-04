@@ -51,10 +51,12 @@ const revisar = (nombre, ok, detalle = '') => {
 // Playwright version downloads, e.g. in a dev container).
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
-async function abrir({ puesto, sesion = true, sinRed = false }) {
-  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0 }) {
+  const ctx = await browser.newContext({ ...devices[celular] });
   await ctx.addInitScript(
-    ({ puesto, sesion }) => {
+    ({ puesto, sesion, escala }) => {
+      // Simulates the iPhone text size turned up (src/utils/escalaTexto.ts).
+      if (escala) globalThis.__CONOXXO_ESCALA__ = escala;
       if (sessionStorage.getItem('e2e')) return;
       sessionStorage.setItem('e2e', '1');
       localStorage.setItem('oxxito:onboardingDone', 'true');
@@ -63,7 +65,7 @@ async function abrir({ puesto, sesion = true, sinRed = false }) {
         localStorage.setItem('oxxito:sessionKey', JSON.stringify('a'.repeat(64)));
       }
     },
-    { puesto, sesion }
+    { puesto, sesion, escala }
   );
   const llamadas = [];
   const estado = { sinRed };
@@ -181,10 +183,13 @@ const pestaña = async (page, nombre) => {
   await ctx.close();
 }
 
-// 5. Small phone (iPhone SE): the 0 key of the login keypad is not covered by
-// the Continuar button (most employee numbers have a 0).
-{
+// 5. Small phone (iPhone SE), normal text and text at 130%: the 0 key of the
+// login keypad is not covered by the Continuar button (most employee numbers
+// have a 0) and the title "Inicia sesión" is in sight.
+for (const escala of [0, 1.3]) {
+  const nombre = escala ? 'celular chico con letra grande' : 'celular chico';
   const ctx = await browser.newContext({ ...devices['iPhone SE'] });
+  if (escala) await ctx.addInitScript((e) => { globalThis.__CONOXXO_ESCALA__ = e; }, escala);
   await ctx.route('**/*', (route) => (route.request().url().startsWith(BASE) ? route.continue() : route.fulfill({ json: [] })));
   const page = await ctx.newPage();
   const errores = [];
@@ -202,9 +207,33 @@ const pestaña = async (page, nombre) => {
       const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return !!el && el.textContent.trim() === '0';
     });
-    revisar('celular chico: la tecla 0 no queda tapada', libre);
-  } else revisar('celular chico: bienvenida', false);
-  revisar('celular chico sin errores', !errores.length, errores.join(' | '));
+    revisar(`${nombre}: la tecla 0 no queda tapada`, libre);
+    const titulo = await page.evaluate(() => {
+      const t = [...document.querySelectorAll('div')].find((d) => d.childElementCount === 0 && d.textContent.trim() === 'Inicia sesión');
+      if (!t) return false;
+      const r = t.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + 8, r.top + r.height / 2);
+      return r.top >= 0 && !!el && el.textContent.trim() === 'Inicia sesión';
+    });
+    revisar(`${nombre}: el título del login se ve`, titulo);
+  } else revisar(`${nombre}: bienvenida`, false);
+  revisar(`${nombre} sin errores`, !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
+// 6. Text at 130% on a small phone, office puesto: no screen spills sideways,
+// and Avisos has the floating "Nuevo aviso" button above the tab bar.
+{
+  const { ctx, page, errores } = await abrir({ puesto: 'PRACTICANTE', celular: 'iPhone SE', escala: 1.3 });
+  for (const t of ['Inicio', 'Chat', 'Avisos', 'Directorio', 'Perfil']) {
+    if (t !== 'Inicio') await pestaña(page, t);
+    revisar(`letra grande: ${t} sin desbordar`, (await ancho(page)) <= 320, `ancho ${await ancho(page)}`);
+    if (t === 'Avisos') {
+      const caja = await page.getByRole('button', { name: 'Nuevo aviso' }).boundingBox().catch(() => null);
+      revisar('Avisos: botón flotante Nuevo aviso', !!caja && caja.height >= 44 && caja.y + caja.height < 568 - 80, JSON.stringify(caja));
+    }
+  }
+  revisar('letra grande sin errores', !errores.length, errores.join(' | '));
   await ctx.close();
 }
 
@@ -214,4 +243,4 @@ if (fallas.length) {
   console.log(`Pantallas: ${fallas.length} fallas\n- ${fallas.join('\n- ')}`);
   process.exit(1);
 }
-console.log('Pantallas: todo bien (oficina, tienda, sin sesión, sin señal y celular chico)');
+console.log('Pantallas: todo bien (oficina, tienda, sin sesión, sin señal, celular chico y letra grande)');

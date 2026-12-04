@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Platform, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
-import { ZonaTexto } from '../components/ZonaTexto';
+import { bajo, usePantallaBaja, useSinSubtitulo, ZonaTexto } from '../components/ZonaTexto';
 import { Bear } from '../components/Bear';
 import { OxField, OxLabel, OxHint } from '../components/OxField';
 import { PinDots } from '../components/PinDots';
@@ -51,6 +51,8 @@ export function RegisterScreen({
   onBack: () => void;
   onContinue: () => void;
 }) {
+  const baja = usePantallaBaja();
+  const sinSub = useSinSubtitulo();
   const { empNum, verifiedName, regPin, setRegPin, pideFecha } = useOnboarding();
   const [paso, setPaso] = useState<'fecha' | 'pin'>(pideFecha ? 'fecha' : 'pin');
   const [fecha, setFecha] = useState('');
@@ -217,18 +219,20 @@ export function RegisterScreen({
 
         {/* Text scrolls on short screens; the keypad always fits above the button. */}
         <ZonaTexto>
-          <View style={styles.head}>
-            <Text style={styles.kicker}>Primer ingreso</Text>
-            <Text style={styles.title}>{paso === 'fecha' ? 'Confirma que eres tú' : 'Crea tu PIN'}</Text>
-            <Text style={styles.sub}>
-              {verifiedName ? `Hola, ${verifiedName}. ` : ''}
-              {paso === 'fecha'
-                ? 'Para proteger tu cuenta, escribe tu fecha de nacimiento.'
-                : 'Crea un PIN de 4 dígitos para entrar a Conoxxo.'}
-            </Text>
+          <View style={[styles.head, baja && bajo.head]}>
+            {baja ? null : <Text style={styles.kicker}>Primer ingreso</Text>}
+            <Text style={[styles.title, baja && bajo.title]}>{paso === 'fecha' ? 'Confirma que eres tú' : 'Crea tu PIN'}</Text>
+            {sinSub ? null : (
+              <Text style={[styles.sub, baja && bajo.sub]}>
+                {verifiedName ? `Hola, ${verifiedName}. ` : ''}
+                {paso === 'fecha'
+                  ? 'Para proteger tu cuenta, escribe tu fecha de nacimiento.'
+                  : 'Crea un PIN de 4 dígitos para entrar a Conoxxo.'}
+              </Text>
+            )}
           </View>
 
-          <View style={styles.fields}>
+          <View style={[styles.fields, baja && bajo.fields]}>
             <OxField icon="badge" label="Número de empleado" value={empNum} locked tail="Verificado" />
             {paso === 'fecha' ? (
               <View>

@@ -10,6 +10,7 @@ import { BearAvatar } from '../components/Bear';
 import { Fondo } from '../components/Fondo';
 import { Icon } from '../components/Icon';
 import { Pressable } from '../components/Pressable';
+import { escalaTexto } from '../utils/escalaTexto';
 import { colors, fontFamily, gradients, radii, sombraVidrio, type, vidrio } from '../theme/tokens';
 
 export type HomeTarget =
@@ -70,6 +71,9 @@ export function HomeScreen({
   vacationDays = null,
 }: HomeScreenProps) {
   const estrecho = useWindowDimensions().width < 360;
+  // With the iPhone text size turned up the tiles go two per row, so the
+  // labels still fit whole words.
+  const apilar = escalaTexto > 1.1;
   const herramientas: Herramienta[] = [
     // The most important one: first and highlighted.
     ...(showResumen ? [{ title: 'Resumen de plaza', desc: 'Vacantes, bajas y uso de estructura', icon: 'grid', target: 'resumen' as const, destacada: true }] : []),
@@ -129,9 +133,10 @@ export function HomeScreen({
         ) : null}
 
         <Text style={styles.sectionTitle}>Para ti</Text>
-        <View style={[styles.tiles, estrecho && styles.tilesEstrecho]}>
+        <View style={[styles.tiles, estrecho && styles.tilesEstrecho, apilar && styles.tilesApiladas]}>
           <Tile
             estrecho={estrecho}
+            apilar={apilar}
             icon="plane"
             value={dias ?? undefined}
             label={dias === null ? 'Mis vacaciones' : dias === '1' ? 'día de vacaciones' : 'días de vacaciones'}
@@ -139,6 +144,7 @@ export function HomeScreen({
           />
           <Tile
             estrecho={estrecho}
+            apilar={apilar}
             icon="bell"
             value={String(unreadNotices)}
             label={unreadNotices === 1 ? 'aviso sin leer' : 'avisos sin leer'}
@@ -148,6 +154,7 @@ export function HomeScreen({
           {pendingVotes !== null ? (
             <Tile
               estrecho={estrecho}
+              apilar={apilar}
               icon="check"
               value={String(pendingVotes)}
               label={pendingVotes === 1 ? 'votación por votar' : 'votaciones por votar'}
@@ -203,9 +210,9 @@ export function HomeScreen({
 // (vacations not loaded yet) the label is the title. On phones under 360 px
 // (iPhone SE) the padding shrinks so "vacaciones" / "votaciones" fit on a
 // line instead of being cut mid-word.
-function Tile({ icon, value, label, highlight, estrecho, onPress }: { icon: string; value?: string; label: string; highlight?: boolean; estrecho?: boolean; onPress: () => void }) {
+function Tile({ icon, value, label, highlight, estrecho, apilar, onPress }: { icon: string; value?: string; label: string; highlight?: boolean; estrecho?: boolean; apilar?: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${value} ${label}` : label} style={[styles.tile, estrecho && styles.tileEstrecho, highlight && styles.tileOn]} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${value} ${label}` : label} style={[styles.tile, estrecho && styles.tileEstrecho, apilar && styles.tileApilada, highlight && styles.tileOn]} onPress={onPress}>
       <View style={styles.tileTop}>
         {highlight ? (
           <LinearGradient colors={gradients.oxGrad.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.tileIcon}>
@@ -277,6 +284,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: fontFamily.titulo, fontSize: 17, color: colors.ink, marginTop: 22, marginBottom: 10 },
   tiles: { flexDirection: 'row', gap: 10 },
   tilesEstrecho: { gap: 8 },
+  tilesApiladas: { flexWrap: 'wrap' },
   tile: {
     flex: 1,
     minHeight: 86,
@@ -287,6 +295,7 @@ const styles = StyleSheet.create({
     ...sombraVidrio,
   },
   tileEstrecho: { paddingHorizontal: 8 },
+  tileApilada: { flexBasis: '40%', minWidth: '40%' },
   tileOn: { backgroundColor: 'rgba(255,255,255,.88)' },
   tileTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tileIcon: { width: 32, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
