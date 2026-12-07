@@ -16,7 +16,7 @@ import { OnboardingNavigator, DonePlaceholder } from './src/navigation/Onboardin
 import { getBoolean, setBoolean, storageKeys } from './src/services/appStorage';
 import { cerrarSesion } from './src/services/sesion';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
-import { anchoMaximo, colors } from './src/theme/tokens';
+import { anchoMaximo, colors, oscuro } from './src/theme/tokens';
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -73,7 +73,7 @@ export default function App() {
       {/* On the web React Navigation names the browser tab after the screen
           ("undefined" for screens without a title): always Conoxxo. */}
       {/* On a tablet or a computer the app stays a centered column. */}
-      <View style={{ flex: 1, backgroundColor: '#F4F1EF', alignItems: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: oscuro ? '#0E0B0A' : '#F4F1EF', alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: anchoMaximo, backgroundColor: colors.bg, overflow: 'hidden' }}>
           <NavigationContainer documentTitle={{ formatter: () => 'Conoxxo' }}>
             <ErrorBoundary>
@@ -82,7 +82,7 @@ export default function App() {
           </NavigationContainer>
         </View>
       </View>
-      <StatusBar style="dark" />
+      <StatusBar style={oscuro ? 'light' : 'dark'} />
     </SafeAreaProvider>
   );
 }

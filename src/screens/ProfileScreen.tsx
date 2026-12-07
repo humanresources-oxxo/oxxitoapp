@@ -1,7 +1,7 @@
 // src/screens/ProfileScreen.tsx
 // Employee profile, preferences, and account actions.
 import React, { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Fondo } from '../components/Fondo';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,6 +17,7 @@ import { fetchContacts } from '../services/directory';
 import { getJson, storageKeys } from '../services/appStorage';
 import { confirmAlert, showAlert } from '../utils/alert';
 import { colors, gradients, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
+import { elegirTema, fijo, PreferenciaTema, preferenciaTema } from '../theme/tema';
 
 export function ProfileScreen({ onLogout }: { onLogout: () => void }) {
   const [session, setSession] = useState<{
@@ -158,6 +159,13 @@ function ProfileBody({
           </View>
         </LinearGradient>
 
+        {Platform.OS === 'web' ? (
+          <>
+            <SectionTitle title="Apariencia" />
+            <Apariencia />
+          </>
+        ) : null}
+
         <SectionTitle title="Cuenta" />
         <View style={styles.sectionCard}>
           <ActionRow
@@ -214,6 +222,38 @@ function InfoItem({ label, value }: { label: string; value: string }) {
       <Text style={styles.infoValue} numberOfLines={1}>
         {value}
       </Text>
+    </View>
+  );
+}
+
+const TEMAS: Array<{ clave: PreferenciaTema; texto: string }> = [
+  { clave: 'automatico', texto: 'Automático' },
+  { clave: 'claro', texto: 'Claro' },
+  { clave: 'oscuro', texto: 'Oscuro' },
+];
+
+// Light or dark (theme/tema.ts). Automático follows the phone; the app
+// reopens with the new choice.
+function Apariencia() {
+  return (
+    <View style={styles.sectionCard}>
+      <View style={styles.temaFila} accessibilityRole="radiogroup">
+        {TEMAS.map((t) => {
+          const activo = t.clave === preferenciaTema;
+          return (
+            <Pressable
+              key={t.clave}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: activo }}
+              style={[styles.temaBoton, activo && styles.temaBotonActivo]}
+              onPress={() => (activo ? undefined : elegirTema(t.clave))}
+            >
+              <Text style={[styles.temaTexto, activo && styles.temaTextoActivo]}>{t.texto}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={styles.temaNota}>Automático usa el modo claro u oscuro de tu celular.</Text>
     </View>
   );
 }
@@ -412,18 +452,19 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
   },
-  infoItem: {
+  infoItem: fijo({
     width: '48%',
     minHeight: 58,
     borderRadius: 16,
     // A dark tint (not a white one) so the white text keeps 4.5:1 contrast
-    // even over the lighter end of the red gradient.
+    // even over the lighter end of the red gradient. fijo: the same in dark
+    // mode, it sits on the red card.
     backgroundColor: 'rgba(70,0,0,.18)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,.22)',
     paddingHorizontal: 12,
     justifyContent: 'center',
-  },
+  }),
   infoLabel: {
     fontFamily: fontFamily.bold,
     fontSize: 12.5,
@@ -437,6 +478,12 @@ const styles = StyleSheet.create({
     color: colors.white,
     marginTop: 4,
   },
+  temaFila: { flexDirection: 'row', gap: 6, padding: 4, margin: 12, marginBottom: 6, borderRadius: radii.pill, backgroundColor: colors.field },
+  temaBoton: { flex: 1, minHeight: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
+  temaBotonActivo: { backgroundColor: colors.oxRed },
+  temaTexto: { fontFamily: fontFamily.bold, fontSize: 13.5, color: colors.ink2 },
+  temaTextoActivo: { color: colors.white },
+  temaNota: { ...type.caption, color: colors.ink3, paddingHorizontal: 16, paddingBottom: 12 },
   sectionTitleRow: {
     marginTop: 18,
     marginBottom: 10,

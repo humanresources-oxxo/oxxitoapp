@@ -23,7 +23,10 @@ html = html.replace(
     // iPhone Safari zooms the page in when a field with text under 16px gets
     // focus, and does not zoom back out. Touch screens get 16px fields; pinch
     // zoom stays available (no maximum-scale in the viewport).
-    `  <style>@media (hover: none) and (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }</style></head>`,
+    `  <style>@media (hover: none) and (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }</style>`,
+    // Dark mode (src/theme/tema.ts) without a white flash while the app
+    // loads: the same choice (Perfil → Apariencia, or the phone's setting).
+    `  <script>try{var t=localStorage.getItem('oxxito:tema');if(t==='oscuro'||(t!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.style.background='#15110F';document.documentElement.style.colorScheme='dark';}}catch(e){}</script></head>`,
   ].join('\n')
 );
 writeFileSync(file, html);

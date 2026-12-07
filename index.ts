@@ -1,6 +1,7 @@
 import { registerRootComponent } from 'expo';
 
-// First: the system text size on iPhone scales the styles as they are created.
+// First, before any style is created: dark mode and the iPhone text size.
+import './src/theme/tema';
 import './src/utils/escalaTexto';
 
 import App from './App';

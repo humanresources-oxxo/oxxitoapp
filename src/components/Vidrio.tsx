@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { colors, vidrio } from '../theme/tokens';
+import { colors, oscuro, vidrio } from '../theme/tokens';
 
 let reducir: boolean | null = null;
 function useReducirTransparencia() {
@@ -41,7 +41,7 @@ export function Vidrio({ style, intensidad = 42, children, ...rest }: ViewProps 
     );
   }
   return (
-    <BlurView {...rest} intensity={intensidad} tint="light" style={[vidrio, { overflow: 'hidden' }, style]}>
+    <BlurView {...rest} intensity={intensidad} tint={oscuro ? 'dark' : 'light'} style={[vidrio, { overflow: 'hidden' }, style]}>
       {children}
     </BlurView>
   );

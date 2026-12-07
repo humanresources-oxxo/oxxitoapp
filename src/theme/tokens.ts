@@ -1,8 +1,12 @@
 // src/theme/tokens.ts
 // Design tokens — single source of truth, ported from oxxito.css (design handoff).
 // Conoxxo palette: red, yellow and blue taken from the Conoxxo logo.
+// In dark mode (theme/tema.ts) the neutrals swap for the dark palette.
+import { oscuro, paletaOscura } from './tema';
 
-export const colors = {
+export { oscuro };
+
+const claros = {
   oxRed: '#E30613',
   oxRedDark: '#B5000F',
   oxOrange: '#F6B800', // logo yellow (kept the old name; used as accent)
@@ -26,6 +30,8 @@ export const colors = {
   velo: 'rgba(36,26,23,.5)',
 };
 
+export const colors: typeof claros = oscuro ? { ...claros, ...paletaOscura } : claros;
+
 // Gradient stop arrays for expo-linear-gradient (colors, locations, angle handled via start/end points)
 export const gradients = {
   // Logo red, a little deeper at the start and warmer at the end.
@@ -43,7 +49,7 @@ export const gradients = {
     end: { x: 0.86, y: 1 },
   },
   oxGradSoft: {
-    colors: ['#FFF3EF', '#FFE5DE'] as const,
+    colors: oscuro ? (['#2E201D', '#3A2521'] as const) : (['#FFF3EF', '#FFE5DE'] as const),
     start: { x: 0.1, y: 0 },
     end: { x: 0.85, y: 1 },
   },
@@ -55,7 +61,7 @@ export const gradients = {
   alertRed: { colors: ['#E0453B', '#FF6A4D'] as const, start: { x: 0.1, y: 0 }, end: { x: 0.85, y: 1 } },
   // Splash background: light, so the logo's red sign stands out.
   splash: {
-    colors: ['#FFFFFF', '#FFFAEC', '#FFF1CC'] as const,
+    colors: oscuro ? (['#15110F', '#1E1813', '#2A2014'] as const) : (['#FFFFFF', '#FFFAEC', '#FFF1CC'] as const),
     locations: [0, 0.52, 1] as const,
     start: { x: 0.05, y: 0 },
     end: { x: 0.9, y: 1 },
@@ -63,7 +69,10 @@ export const gradients = {
 };
 
 // Text colour of each category accent (same family as gradients[accent]).
-export const acento = { oxGrad: colors.oxRed, blue: colors.oxBlue, green: colors.ok, purple: '#7A3FCB', dark: colors.ink2 };
+// Lighter in dark mode so the text keeps 4.5:1 on the dark card.
+export const acento = oscuro
+  ? { oxGrad: '#FF6B72', blue: '#7DB3F2', green: '#5CCB95', purple: '#B897F2', dark: colors.ink2 }
+  : { oxGrad: colors.oxRed, blue: colors.oxBlue, green: colors.ok, purple: '#7A3FCB', dark: colors.ink2 };
 
 export const radii = {
   sm: 12,
@@ -113,7 +122,7 @@ export const type = {
 
 export const shadows = {
   card: {
-    shadowColor: 'rgba(36,26,23,1)',
+    shadowColor: oscuro ? 'rgba(0,0,0,1)' : 'rgba(36,26,23,1)',
     shadowOpacity: 0.12,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -153,9 +162,11 @@ export const minTapTarget = 44;
 
 // Frosted glass: translucent white with a bright rim. For what floats over
 // the page (tab bar, headers, pills); long text stays on solid cards.
-export const vidrio = { backgroundColor: 'rgba(255,255,255,.72)', borderWidth: 1, borderColor: 'rgba(36,26,23,.07)' };
+export const vidrio = oscuro
+  ? { backgroundColor: 'rgba(34,28,26,.78)', borderWidth: 1, borderColor: 'rgba(255,240,232,.09)' }
+  : { backgroundColor: 'rgba(255,255,255,.72)', borderWidth: 1, borderColor: 'rgba(36,26,23,.07)' };
 // The soft shadow under a glass piece.
-export const sombraVidrio = { shadowColor: 'rgba(120,60,20,1)', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 };
+export const sombraVidrio = { shadowColor: oscuro ? 'rgba(0,0,0,1)' : 'rgba(120,60,20,1)', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 };
 
 // Sheets and bubbles are solid: text behind them must not show through.
 export const solida = { backgroundColor: colors.card, borderColor: colors.line };
