@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, Text, View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, gradients, radii, type, fontFamily } from '../theme/tokens';
+import { colors, gradients, radii, type, fontFamily, oscuro } from '../theme/tokens';
 
 type Variant = 'primary' | 'ghost' | 'light' | 'outline';
 
@@ -23,7 +23,7 @@ export function OxButton({ children, onPress, variant = 'primary', disabled, ico
     if (disabled) {
       return (
         <View style={[styles.base, styles.disabled, style]}>
-          <Text style={[type.button, styles.textWhite]}>{children}</Text>
+          <Text style={[type.button, styles.textWhite, oscuro && styles.textoApagado]}>{children}</Text>
         </View>
       );
     }
@@ -101,7 +101,9 @@ const styles = StyleSheet.create({
   textWhite: { color: colors.white },
   // The shine on the top half, like a glossy pill.
   brillo: { position: 'absolute', top: 2, left: 2, right: 2, height: 28, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  disabled: { backgroundColor: colors.line2 },
+  // In dark mode a dim button with dim text, so it does not look tappable.
+  disabled: { backgroundColor: oscuro ? colors.line : colors.line2 },
+  textoApagado: { color: colors.placeholder },
   shadowPrimary: {
     shadowColor: colors.oxRed,
     shadowOpacity: 0.28,

@@ -51,8 +51,8 @@ const revisar = (nombre, ok, detalle = '') => {
 // Playwright version downloads, e.g. in a dev container).
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
-async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0 }) {
-  const ctx = await browser.newContext({ ...devices[celular] });
+async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0, tema = 'light' }) {
+  const ctx = await browser.newContext({ ...devices[celular], colorScheme: tema });
   await ctx.addInitScript(
     ({ puesto, sesion, escala }) => {
       // Simulates the iPhone text size turned up (src/utils/escalaTexto.ts).
@@ -237,10 +237,32 @@ for (const escala of [0, 1.3]) {
   await ctx.close();
 }
 
+// 7. Dark mode (phone in dark): dark page, light text, and Perfil →
+// Apariencia → Claro reopens the app light.
+{
+  const { ctx, page, errores } = await abrir({ puesto: 'PRACTICANTE', tema: 'dark' });
+  const fondo = () =>
+    page.evaluate(() => {
+      const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const t = [...document.querySelectorAll('div')].find((d) => d.childElementCount === 0 && d.textContent.trim() === 'Para ti');
+      return { fondo: lum(getComputedStyle(document.documentElement).backgroundColor), texto: t ? lum(getComputedStyle(t).color) : -1 };
+    });
+  const oscuro = await fondo();
+  revisar('modo oscuro: fondo oscuro y texto claro', oscuro.fondo < 0.05 && oscuro.texto > 0.6, JSON.stringify(oscuro));
+  await pestaña(page, 'Perfil');
+  await page.getByRole('radio', { name: 'Claro' }).click();
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(1500);
+  const claro = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  revisar('modo oscuro: Apariencia → Claro', !/^rgb\(21, 17, 15\)/.test(claro) && (await page.evaluate(() => localStorage.getItem('oxxito:tema'))) === 'claro', claro);
+  revisar('modo oscuro sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
 await browser.close();
 servidor.close();
 if (fallas.length) {
   console.log(`Pantallas: ${fallas.length} fallas\n- ${fallas.join('\n- ')}`);
   process.exit(1);
 }
-console.log('Pantallas: todo bien (oficina, tienda, sin sesión, sin señal, celular chico y letra grande)');
+console.log('Pantallas: todo bien (oficina, tienda, sin sesión, sin señal, celular chico, letra grande y modo oscuro)');

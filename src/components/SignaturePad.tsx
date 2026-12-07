@@ -5,6 +5,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, radii } from '../theme/tokens';
+import { fijo } from '../theme/tema';
 import { FIRMA_ALTO, FIRMA_ANCHO, FIRMA_GROSOR, Trazo } from '../utils/firmaPng';
 
 const TINTA = '#14213D';
@@ -100,7 +101,8 @@ export function SignaturePad({ trazos, disabled, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  pad: {
+  // White also in dark mode: the signature is dark ink on a white document.
+  pad: fijo({
     width: '100%',
     aspectRatio: FIRMA_ANCHO / FIRMA_ALTO,
     borderRadius: radii.md,
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     backgroundColor: colors.white,
     overflow: 'hidden',
-  },
+  }),
   padDisabled: {
     backgroundColor: colors.field,
   },
