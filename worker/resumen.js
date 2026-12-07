@@ -17,7 +17,7 @@ Escribe para el gerente de plaza y RH lo más importante de esos números:
 - "titular": una frase de máximo 60 caracteres con lo principal.
 - "puntos": 2 o 3 puntos, cada uno de máximo 15 palabras: una sola idea con su cifra clave y, cuando aplique, el nombre del asesor o la tienda. No repitas lo que ya dice el titular ni enumeres todos los números: elige lo que más importa.
 Usa SOLO los datos que recibes: no inventes causas, tendencias ni cifras que no estén. Si algo va bien, dilo también. Español de México, directo, sin emojis.
-Glosario: "aprovechamiento" = % de tiendas con el equipo completo; "desfase" de bajas positivo = más bajas que el compromiso (malo), negativo = menos (bueno); "más antigua" = la vacante con más días abierta.`;
+Glosario: "actualizado" = el día en que se actualizó cada base (estructuraVacantes, bajas, aprovechamiento, capacidades); se publican en días distintos, así que si te preguntan de cuándo es un dato, usa la fecha de su base; "aprovechamiento" = % de tiendas con el equipo completo; "compromisoAlCorte" = bajas que se esperaban hasta el día en que se actualizó la base de bajas (el compromiso del mes proporcional a los días que han pasado: diaDelCorte de diasDelMes; si diaDelCorte es null el mes ya cerró y es el del mes completo); "compromisoDelMes" = el del mes completo; "desfase" = bajas menos compromisoAlCorte: positivo = van más bajas de las esperadas a esta fecha (malo), negativo = menos (bueno). Compara siempre contra el compromiso al corte, no contra el del mes; "más antigua" = la vacante con más días abierta.`;
 
 const ESQUEMA = {
   type: 'object',
