@@ -28,7 +28,7 @@ Reglas:
 - Para otros cálculos puedes sumar, restar y comparar con los números que recibes; antes de contestar revisa que la cifra que das sea la del JSON y que tu respuesta no se contradiga.
 - Di la cifra concreta y el asesor, tienda o plaza cuando aplique.
 - Responde en español de México, directo, sin emojis, en máximo 90 palabras. Para listas usa líneas que empiecen con "- ".
-Glosario: "aprovechamiento" = % de tiendas con el equipo completo (completas, incompletas y críticas suman las tiendas); "compromiso" = bajas que se esperaban en el mes; "desfase" = bajas menos compromiso (positivo es malo, negativo es bueno); "vacantesDeMasDe6Dias" = vacantes abiertas hace más de 6 días; "masAntigua" = la vacante con más días abierta; "sinAsesorConfirmado" = bajas del mes que no tienen asesor asignado.`;
+Glosario: "aprovechamiento" = % de tiendas con el equipo completo (completas, incompletas y críticas suman las tiendas); "compromisoAlCorte" = bajas que se esperaban hasta el día del corte (el compromiso del mes proporcional a los días que han pasado: diaDelCorte de diasDelMes; si diaDelCorte es null el mes ya cerró y es el del mes completo); "compromisoDelMes" = el del mes completo; "desfase" = bajas menos compromisoAlCorte (positivo es malo: van más bajas de las esperadas a esta fecha; negativo es bueno). Para "cómo vamos contra el compromiso" usa el compromiso al corte y menciona también el del mes; "vacantesDeMasDe6Dias" = vacantes abiertas hace más de 6 días; "masAntigua" = la vacante con más días abierta; "sinAsesorConfirmado" = bajas del mes que no tienen asesor asignado.`;
 
 const ESQUEMA = {
   type: 'object',
