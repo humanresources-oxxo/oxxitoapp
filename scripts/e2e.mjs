@@ -51,7 +51,7 @@ const revisar = (nombre, ok, detalle = '') => {
 // Playwright version downloads, e.g. in a dev container).
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
-async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0, tema = 'light' }) {
+async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0, tema = 'light', catalogo = '' }) {
   const ctx = await browser.newContext({ ...devices[celular], colorScheme: tema });
   await ctx.addInitScript(
     ({ puesto, sesion, escala }) => {
@@ -71,6 +71,8 @@ async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 
   const estado = { sinRed };
   await ctx.route('**/*', async (route) => {
     const url = route.request().url();
+    // Store catalog CSV (src/services/tiendas.ts) when a test needs one.
+    if (catalogo && url.includes('/catalogo_asesores.csv')) return route.fulfill({ contentType: 'text/csv', body: catalogo });
     if (url.startsWith(BASE)) return route.continue();
     const rpc = url.match(/\/rest\/v1\/rpc\/([a-z_]+)/);
     if (rpc) {
@@ -256,6 +258,35 @@ for (const escala of [0, 1.3]) {
   const claro = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   revisar('modo oscuro: Apariencia → Claro', !/^rgb\(21, 17, 15\)/.test(claro) && (await page.evaluate(() => localStorage.getItem('oxxito:tema'))) === 'claro', claro);
   revisar('modo oscuro sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
+// 8. Actas: the store comes from the catalog. A name without "OXXO" or plaza
+// suffix, or the CR, becomes the catalog store; a store that is not there
+// stops the Word until one is picked from the list.
+{
+  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Deportivo OAX,501K9,TABASCO,Plaza Oaxaca,,SI\nAsesora Uno,Centro OAX,50AAA,TABASCO,Plaza Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Plaza Oaxaca,,SI\n';
+  const { ctx, page, errores } = await abrir({ puesto: 'PRACTICANTE', catalogo });
+  await page.getByText('Actas y formatos').first().click();
+  await page.waitForTimeout(900);
+  await page.getByText(/^Siguiente: Lugar y fecha/).first().click();
+  await page.waitForTimeout(500);
+  const tienda = page.getByLabel('Tienda (OXXO)');
+  const escribir = async (v) => {
+    await tienda.fill(v);
+    await tienda.blur();
+    await page.waitForTimeout(400);
+    return { valor: await tienda.inputValue(), t: await texto(page) };
+  };
+  let r = await escribir('501k9');
+  revisar('actas: el CR queda como la tienda del catálogo', r.valor === 'Deportivo OAX' && r.t.includes('CR 501K9 · AT Asesora Uno'), r.valor);
+  r = await escribir('Oxxo Deportivo');
+  revisar('actas: sin sufijo de plaza también', r.valor === 'Deportivo OAX', r.valor);
+  r = await escribir('Centro');
+  revisar('actas: dos tiendas con el mismo nombre se eligen de la lista', r.valor === 'Centro' && r.t.includes('Centro VSA') && r.t.includes('Centro OAX'), r.valor);
+  r = await escribir('Tienda inventada');
+  revisar('actas: tienda fuera del catálogo se marca', r.t.includes('Esa tienda no está en la lista') && r.t.includes('tienda de la lista'));
+  revisar('actas sin errores', !errores.length, errores.join(' | '));
   await ctx.close();
 }
 

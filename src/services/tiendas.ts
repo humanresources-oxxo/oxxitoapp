@@ -108,10 +108,21 @@ export function cargarTiendas(): Promise<Tienda[]> {
   return enMemoria;
 }
 
+// Catalog store for what was typed: the full name ("Centro VSA"), the CR
+// ("501k9"), or the name without "OXXO" or the plaza suffix ("Oxxo Deportivo").
+// Same rule as buscarTienda in DashboardsOxxo js/acta-administrativa.js. null
+// when nothing matches or the text fits two stores (pick from the list).
 export function buscarTienda(tiendas: Tienda[], texto?: string) {
   const n = normalizarTienda(texto);
   if (!n) return null;
-  return tiendas.find((t) => normalizarTienda(t.tienda) === n) || tiendas.find((t) => t.cr === normalizarCr(texto)) || null;
+  const unica = (lista: Tienda[]) => (new Set(lista.map((t) => t.cr)).size === 1 ? lista[0] : null);
+  const completo = (v: unknown) => normalizarCr(sinAcentos(v).replace(/^\s*oxxo\s+/i, ''));
+  const porNombre = tiendas.filter((t) => completo(t.tienda) === completo(texto));
+  if (porNombre.length) return unica(porNombre);
+  const cr = normalizarCr(texto);
+  const porCr = tiendas.filter((t) => t.cr === cr);
+  if (porCr.length) return unica(porCr);
+  return unica(tiendas.filter((t) => normalizarTienda(t.tienda) === n));
 }
 
 // AT of a store per Catalogo_Asesores (by CR, else by name), as the
