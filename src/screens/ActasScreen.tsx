@@ -257,12 +257,18 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
     setPasoN(Math.max(0, Math.min(n, pasos.length - 1)));
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
-  const faltanAqui = (GRUPOS.find((g) => g.titulo === actual.id)?.campos ?? [])
-    .filter((c) => visibles.has(c.key) && obligatorios.has(c.key) && !limpio(form[c.key]))
-    .map((c) => etiqueta(c));
-
   // The CR goes to RH's register, which groups actas by store CR (as the web does).
   const tiendaElegida = useMemo(() => buscarTienda(tiendas, form.tienda), [tiendas, form.tienda]);
+  // The store comes from the catalog so RH's register keeps its CR and AT
+  // (typed by hand it arrived as "Deportivo", "501k9"...). Free text only
+  // when there is no catalog (offline, nothing saved on the phone).
+  const tiendaLibre = catalogoListo && !tiendas.length;
+  const tiendaPendiente = catalogoListo && !tiendaLibre && !!limpio(form.tienda) && !tiendaElegida;
+  const faltanAqui = (GRUPOS.find((g) => g.titulo === actual.id)?.campos ?? [])
+    .filter((c) => visibles.has(c.key) && obligatorios.has(c.key) && !limpio(form[c.key]))
+    .map((c) => etiqueta(c))
+    .concat(tiendaPendiente && GRUPOS.find((g) => g.titulo === actual.id)?.campos.some((c) => c.key === 'tienda') ? ['tienda de la lista'] : []);
+
   const sugerencias = useMemo(
     () => (tiendaElegida || hayFirmas ? [] : sugerirTiendas(tiendas, form.tienda)),
     [tiendas, form.tienda, tiendaElegida, hayFirmas]
@@ -325,8 +331,20 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
       scroll.current?.scrollTo({ y: 0, animated: true });
       return false;
     }
+    if (!catalogoListo) {
+      setAviso({ texto: 'Espera un momento: se está cargando el catálogo de tiendas.', tipo: 'info' });
+      return false;
+    }
+    if (!tiendaLibre && !tiendaElegida) {
+      setAviso({ texto: 'Elige la tienda de la lista (búscala por nombre o por CR) para que quede registrada con su CR y su asesor.', tipo: 'error' });
+      scroll.current?.scrollTo({ y: 0, animated: true });
+      return false;
+    }
     return true;
   };
+  // The Word and the register carry the catalog name ("Deportivo OAX"), not
+  // what was typed ("501k9").
+  const datosFinales = (): ActaDatos => (tiendaElegida ? { ...datos, tienda: tiendaElegida.tienda } : datos);
 
   const limpiarDocumento = (conservarCopia: boolean) => {
     setFirmas([]);
@@ -339,7 +357,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
     setEnviando(true);
     setAviso({ texto: `Enviando ${def.nombre.toLowerCase()} por correo…`, tipo: 'info' });
     try {
-      const r = await enviarActa(datos, firmasDoc(), { crTienda: tiendaElegida?.cr ?? '' });
+      const r = await enviarActa(datosFinales(), firmasDoc(), { crTienda: tiendaElegida?.cr ?? '' });
       const reg: RegistroActa | null = r.registro;
       const conteo = reg && reg.ok && !reg.actasEnTienda
         ? ' Quedó en el registro.'
@@ -364,7 +382,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
   const compartir = async () => {
     if (!validar()) return;
     try {
-      await compartirWord(datos, firmasDoc());
+      await compartirWord(datosFinales(), firmasDoc());
       setAviso({ texto: `Word generado${textoFirmas()}. No queda en el registro de RH: para eso usa "Enviar a RH".`, tipo: 'ok' });
     } catch (e) {
       setAviso({ texto: `No se pudo generar el Word: ${(e as Error).message}.`, tipo: 'error' });
@@ -389,6 +407,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
             style={[styles.input, c.tipo === 'largo' && styles.inputLargo]}
             value={valor}
             onChangeText={alCambiar}
+            onBlur={c.key === 'tienda' && tiendaElegida && valor !== tiendaElegida.tienda ? () => elegirTienda(tiendaElegida) : undefined}
             accessibilityLabel={etiqueta(c)}
             placeholder={c.placeholder ?? (c.tipo === 'fecha' ? 'DD/MM/AAAA' : c.tipo === 'hora' ? 'HH:MM' : undefined)}
             placeholderTextColor={colors.placeholder}
@@ -418,18 +437,18 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
                 </View>
               </Pressable>
             ))}
-            <Text style={[styles.ayuda, !tiendaElegida && !sugerencias.length && limpio(valor) && tiendas.length > 0 && styles.ayudaAviso]}>
+            <Text style={[styles.ayuda, tiendaPendiente && !sugerencias.length && styles.ayudaAviso]} accessibilityLiveRegion="polite">
               {tiendaElegida
                 ? `CR ${tiendaElegida.cr} · AT ${tiendaElegida.asesor}`
                 : !catalogoListo
                   ? 'Cargando el catálogo de tiendas…'
                   : !tiendas.length
-                    ? 'Sin catálogo de tiendas (sin conexión): el acta se registrará sin CR.'
+                    ? 'Sin catálogo de tiendas (sin conexión): escribe el nombre; el acta se registrará sin CR.'
                     : sugerencias.length
                       ? 'Elige tu tienda de la lista.'
                       : limpio(valor)
-                      ? 'Esta tienda no está en el catálogo: elígela de la lista para que RH la registre con su CR.'
-                      : 'Escribe y elige tu tienda de la lista.'}
+                      ? 'Esa tienda no está en la lista. Búscala por nombre o por CR y elígela de las opciones.'
+                      : 'Escribe el nombre o el CR y elige tu tienda de la lista.'}
             </Text>
           </>
         ) : null}
