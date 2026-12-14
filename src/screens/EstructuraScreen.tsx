@@ -35,7 +35,7 @@ import { antiguedadPorNombre, cargarPlantilla, Colaborador, delAlcance, Plantill
 import { EquipoDeTienda, EquipoResumen } from './EstructuraEquipo';
 import { showAlert } from '../utils/alert';
 import { compartirArchivo, MIME } from '../utils/compartir';
-import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { colors, fondoTema, gradients, legible, radii, shadows, type, fontFamily } from '../theme/tokens';
 import { presionado } from '../utils/a11y';
 
 type Sesion = { nombre?: string } | null;
@@ -226,7 +226,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
               </Text>
               <Text style={styles.heroNumero}>{num(ta.vacantes)}</Text>
               <Text style={styles.heroBody}>
-                en {plural(conHuecos.length, 'tienda', 'tiendas')} de {num(ta.tiendas)}
+                en {plural(conHuecos.length, 'tienda', 'tiendas')} de{'\u00A0'}{num(ta.tiendas)}
               </Text>
             </View>
             {masAntigua >= 0 ? (
@@ -322,7 +322,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
                       <View style={{ flex: x.vacantes }} />
                     </View>
                   </View>
-                  <Text style={[styles.tiendaCuenta, x.vacantes > 0 && { color: colors.oxRed }]}>
+                  <Text style={[styles.tiendaCuenta, x.vacantes > 0 && { color: colors.rojoTexto }]}>
                     {x.ocupadas}/{x.ocupadas + x.vacantes}
                   </Text>
                 </Pressable>
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   tiendaFila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   tiendaCuenta: { fontFamily: fontFamily.extrabold, fontSize: 14, color: colors.ok, minWidth: 40, textAlign: 'right' },
   vacPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill, backgroundColor: '#FFF0EC' },
-  vacPillTxt: { fontFamily: fontFamily.extrabold, fontSize: 12, color: colors.oxRed },
+  vacPillTxt: { fontFamily: fontFamily.extrabold, fontSize: 12, color: legible(colors.rojoTexto, fondoTema('#FFF0EC')) },
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerCopy: { flex: 1 },

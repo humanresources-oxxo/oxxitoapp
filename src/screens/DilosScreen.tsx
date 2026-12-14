@@ -18,7 +18,7 @@ import { esSinSesion } from '../services/sesion';
 import { Anillo, Desplegable, Leyenda } from '../components/Visual';
 import { accionDe, cargarDilos, CasoDilos, contarPor, DIA_AGENDAR_N1, DIAS_ALERTA_ESCALAR, diasParaSiguiente, Dilos, MATRIZ_DILOS, nivelDe, NivelDilos, porAgendar, porEscalar } from '../services/dilos';
 import { normalizarNombre } from '../services/gviz';
-import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { colors, fondoTema, gradients, legible, radii, shadows, type, fontFamily } from '../theme/tokens';
 import { presionado } from '../utils/a11y';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -40,12 +40,21 @@ const titulo = (s: string) =>
 type Filtro = 'todos' | 'agendar' | 'escalar' | NivelDilos;
 // Traffic light of the matrix, as in RH's workbook: grey on time, then green,
 // yellow and red. fuerte = bar/dot, tinte = card, texto = text on the tint.
-const NIVEL_COLOR: Record<NivelDilos, { fuerte: string; tinte: string; texto: string }> = {
-  tiempo: { fuerte: '#9C918B', tinte: '#F2EDE9', texto: '#5E5550' },
-  n1: { fuerte: colors.ok, tinte: '#E3F4EB', texto: '#1F7A4A' },
-  n2: { fuerte: colors.oxGold, tinte: '#FFF4D1', texto: '#8A6100' },
-  n3: { fuerte: colors.oxRed, tinte: '#FDE3E1', texto: '#B5000F' },
+// Written by hand (not in StyleSheet.create), so in dark mode the tint goes
+// through fondoTema and the text is adjusted to read on it.
+const nivelColor = (fuerte: string, tinte: string, texto: string) => {
+  const fondo = fondoTema(tinte);
+  return { fuerte, tinte: fondo, texto: legible(texto, fondo) };
 };
+const NIVEL_COLOR: Record<NivelDilos, { fuerte: string; tinte: string; texto: string }> = {
+  tiempo: nivelColor('#9C918B', '#F2EDE9', '#5E5550'),
+  n1: nivelColor(colors.ok, '#E3F4EB', '#1F7A4A'),
+  n2: nivelColor(colors.oxGold, '#FFF4D1', '#8A6100'),
+  n3: nivelColor(colors.oxRed, '#FDE3E1', '#B5000F'),
+};
+// Red of the table (sorted column, chosen plaza, "TU PLAZA"): readable on its
+// tinted header and rows.
+const ROJO_TABLA = legible(legible(colors.rojoTexto, fondoTema('#F7F1EC')), fondoTema('#FFF0EC'));
 
 export function DilosScreen({ onBack }: { onBack: () => void }) {
   const [dilos, setDilos] = useState<Dilos | null>(null);
@@ -317,7 +326,7 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
                             {n === 'tiempo' ? '' : ` · ${m.fase}`}
                           </Text>
                         </View>
-                        <Text style={[styles.casoAccion, porAgendar(c) && { color: colors.oxRed }]}>{accionDe(c)}</Text>
+                        <Text style={[styles.casoAccion, porAgendar(c) && { color: colors.rojoTexto }]}>{accionDe(c)}</Text>
                       </View>
                     </View>
                     <View style={styles.dias}>
@@ -415,7 +424,7 @@ function TablaPlazas({ casos, plaza, onPlaza }: { casos: CasoDilos[]; plaza: str
       accessibilityRole="button"
       accessibilityLabel={`Ordenar por ${texto}`}
     >
-      <Text style={[styles.tCabTxt, orden.col === col && { color: colors.oxRed }]} numberOfLines={1}>
+      <Text style={[styles.tCabTxt, orden.col === col && { color: ROJO_TABLA }]} numberOfLines={1}>
         {texto}
         <Text style={styles.tFlecha}>{flecha(col)}</Text>
       </Text>
@@ -467,10 +476,10 @@ function TablaPlazas({ casos, plaza, onPlaza }: { casos: CasoDilos[]; plaza: str
             >
               <View style={[styles.punto, { backgroundColor: NIVEL_COLOR[f.peor].fuerte }]} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.tPlazaTxt, plaza === f.plaza && { color: colors.oxRed }]} numberOfLines={1}>
+                <Text style={[styles.tPlazaTxt, plaza === f.plaza && { color: ROJO_TABLA }]} numberOfLines={1}>
                   {titulo(f.plaza)}
                 </Text>
-                <Text style={[styles.tRegionTxt, normalizarNombre(f.plaza) === 'OAXACA' && { color: colors.oxRed }]} numberOfLines={1}>
+                <Text style={[styles.tRegionTxt, normalizarNombre(f.plaza) === 'OAXACA' && { color: ROJO_TABLA }]} numberOfLines={1}>
                   {normalizarNombre(f.plaza) === 'OAXACA' ? 'TU PLAZA' : titulo(f.region)}
                 </Text>
               </View>
@@ -619,7 +628,7 @@ const styles = StyleSheet.create({
   tTotalTxt: { fontFamily: fontFamily.extrabold, fontSize: 13, color: colors.ink },
   tNota: { ...type.caption, color: colors.ink3, paddingHorizontal: 16, paddingVertical: 12 },
   plazaFiltro: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: '#FFF0EC', borderWidth: 1, borderColor: colors.oxRed },
-  plazaFiltroTxt: { fontFamily: fontFamily.extrabold, fontSize: 13, color: colors.oxRed },
+  plazaFiltroTxt: { fontFamily: fontFamily.extrabold, fontSize: 13, color: ROJO_TABLA },
   chip: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: radii.pill, backgroundColor: colors.field, borderWidth: 1, borderColor: colors.line },
   chipActivo: { backgroundColor: colors.oxRed, borderColor: colors.oxRed },
   chipText: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.ink2 },

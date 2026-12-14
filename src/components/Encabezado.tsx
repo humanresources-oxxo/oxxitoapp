@@ -2,7 +2,7 @@
 // The header every screen shares: optional back button, a short eyebrow, the
 // title and, on the right, the screen's own actions.
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { Pressable } from './Pressable';
@@ -22,17 +22,21 @@ export function Encabezado({
   onBack?: () => void;
   children?: React.ReactNode;
 }) {
+  // On a narrow phone (iPhone SE) a smaller title, so "Contratos colectivos"
+  // or "Actas y formatos" fit whole; a long eyebrow may take two lines.
+  const estrecho = useWindowDimensions().width < 360;
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <View style={styles.fila}>
         {onBack ? <BotonEncabezado icono="chevL" etiqueta="Regresar" onPress={onBack} /> : null}
         <View style={styles.copy}>
           {eyebrow ? (
-            <Text style={styles.eyebrow} numberOfLines={1}>
-              {eyebrow}
+            <Text style={styles.eyebrow} numberOfLines={estrecho ? 2 : 1}>
+              {/* When it takes two lines, it breaks only at a " · " (never "7 / dic"). */}
+              {eyebrow.split(' · ').map((parte) => parte.replace(/ /g, '\u00A0')).join(' · ')}
             </Text>
           ) : null}
-          <Text style={styles.titulo} numberOfLines={1}>
+          <Text style={[styles.titulo, estrecho && styles.tituloEstrecho]} numberOfLines={1}>
             {titulo}
           </Text>
           {nota ? <Text style={styles.nota}>{nota}</Text> : null}
@@ -77,6 +81,7 @@ const styles = StyleSheet.create({
   copy: { flex: 1 },
   eyebrow: { ...type.eyebrowSm, color: colors.oxRed, marginBottom: 2 },
   titulo: { fontFamily: fontFamily.titulo, fontSize: 25, lineHeight: 30, letterSpacing: -0.2, color: colors.ink },
+  tituloEstrecho: { fontSize: 21, lineHeight: 26 },
   nota: { ...type.caption, color: colors.ink2, marginTop: 2 },
   acciones: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   boton: {

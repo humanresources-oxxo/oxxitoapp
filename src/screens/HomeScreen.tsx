@@ -224,7 +224,7 @@ function Tile({ icon, value, label, highlight, estrecho, apilar, onPress }: { ic
           </View>
         )}
         {value ? (
-          <Text style={[styles.tileValue, highlight && { color: colors.oxRed }]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[styles.tileValue, highlight && { color: colors.rojoTexto }]} numberOfLines={1} adjustsFontSizeToFit>
             {value}
           </Text>
         ) : null}

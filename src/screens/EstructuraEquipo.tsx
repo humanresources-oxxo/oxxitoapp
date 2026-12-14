@@ -18,7 +18,7 @@ import {
   textoAntiguedad,
   tiendasConEquipoNuevo,
 } from '../services/plantilla';
-import { colors, fontFamily, gradients, radii, shadows, type } from '../theme/tokens';
+import { colors, fondoTema, fontFamily, gradients, legible, radii, shadows, type } from '../theme/tokens';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const num = (n: number) => n.toLocaleString('es-MX');
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   renglonTitulo: { fontFamily: fontFamily.extrabold, fontSize: 14.5, color: colors.ink },
   renglonMeta: { fontFamily: fontFamily.semibold, fontSize: 12, color: colors.ink2, marginTop: 2 },
   pill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.pill, backgroundColor: '#FFF0EC' },
-  pillTxt: { fontFamily: fontFamily.extrabold, fontSize: 12, color: colors.oxRed },
+  pillTxt: { fontFamily: fontFamily.extrabold, fontSize: 12, color: legible(colors.rojoTexto, fondoTema('#FFF0EC')) },
   dato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 9 },
   datoEtq: { fontFamily: fontFamily.semibold, fontSize: 13.5, color: colors.ink2 },
   datoValor: { fontFamily: fontFamily.extrabold, fontSize: 14, color: colors.ink },

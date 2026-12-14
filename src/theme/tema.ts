@@ -68,6 +68,7 @@ export const paletaOscura = {
   cream: '#3A2A1F',
   field: '#1A1513',
   oxRedDark: '#FF8086',
+  rojoTexto: '#FA505A',
   velo: 'rgba(0,0,0,.62)',
 };
 
@@ -176,6 +177,29 @@ export function aOscuro<T extends Record<string, any>>(estilo: T): T {
   for (const k of BORDES) if (k in salida) salida[k] = cambiar(salida[k], (c) => superficie(c, 0.2));
   for (const k of TEXTOS) if (k in salida) salida[k] = cambiar(salida[k], texto);
   return salida as T;
+}
+
+// Colors written by hand outside StyleSheet.create (one per level, per
+// state...) don't go through aOscuro on their own: these give them the same
+// treatment.
+export const fondoTema = (c: string): string => (oscuro ? aOscuro({ backgroundColor: c }).backgroundColor : c);
+
+// Colored text that has to read (4.5:1) on `fondo`, a color already in the
+// current theme: darker on a light background, lighter on a dark one, same
+// hue. For small colored text on a tinted pill or card.
+export function legible(color: string, fondo: string, minimo = 4.5): string {
+  const c = leer(color);
+  const f = leer(fondo);
+  if (!c || !f || contraste({ ...c, a: 1 }, f) >= minimo) return color;
+  const claro = luminancia(f) > 0.18;
+  const { h, s, l } = aHsl(c);
+  let nueva = l;
+  let x = c;
+  for (let i = 0; i < 100 && contraste({ ...x, a: 1 }, f) < minimo; i++) {
+    nueva = claro ? Math.max(0, nueva - 0.01) : Math.min(1, nueva + 0.01);
+    x = deHsl(h, s, nueva, 1);
+  }
+  return escribir(x);
 }
 
 if (oscuro) {

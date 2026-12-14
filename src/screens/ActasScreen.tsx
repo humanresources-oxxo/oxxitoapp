@@ -220,6 +220,16 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (cargado.current) setJson(storageKeys.actaDraft, form);
   }, [form]);
+  // The profile's store is only a starting value: someone from the office
+  // ("Oficina") isn't a store of the catalog, so the field starts empty instead
+  // of red before they touch it.
+  const tiendaRevisada = useRef(false);
+  useEffect(() => {
+    if (tiendaRevisada.current || !catalogoListo || !sesion) return;
+    tiendaRevisada.current = true;
+    const inicial = sesion.tienda ?? '';
+    if (tiendas.length && inicial && form.tienda === inicial && !buscarTienda(tiendas, inicial)) cambiar('tienda', '');
+  }, [catalogoListo, sesion, tiendas, form.tienda]);
 
   const datos = useMemo(() => aDatos(form), [form]);
   const m = useMemo(() => modelo(datos), [datos]);
@@ -475,7 +485,6 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
               key={p.id}
               style={styles.pasoToque}
               onPress={() => irPaso(i)}
-              hitSlop={{ top: 12, bottom: 12 }}
               accessibilityRole="button"
               accessibilityLabel={`Ir al paso ${i + 1}: ${p.titulo}`}
               {...pasoActual(i === paso)}
@@ -766,11 +775,12 @@ function VistaPrevia({ datos, firmas }: { datos: ActaDatos; firmas: Array<Firma 
 }
 
 const styles = StyleSheet.create({
-  pasos: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 },
+  pasos: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12 },
   pasosTexto: { fontFamily: fontFamily.semibold, fontSize: 13, color: colors.ink2 },
   pasosTitulo: { fontFamily: fontFamily.extrabold, color: colors.ink },
   pasosBarra: { flexDirection: 'row', gap: 6, marginTop: 8 },
-  pasoToque: { flex: 1, paddingVertical: 4 },
+  // 44 px to touch around the 6 px segment; the negative margin keeps the layout.
+  pasoToque: { flex: 1, paddingVertical: 19, marginVertical: -15 },
   pasoSeg: { height: 6, borderRadius: radii.pill, backgroundColor: colors.line2 },
   pasoHecho: { backgroundColor: colors.oxOrange },
   pasoActivo: { backgroundColor: colors.oxRed },

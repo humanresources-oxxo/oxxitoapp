@@ -30,13 +30,17 @@ import {
   votar,
   Votacion,
 } from '../services/votaciones';
-import { colors, gradients, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
+import { colors, fondoTema, gradients, legible, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
 import { confirmAlert, showAlert } from '../utils/alert';
 import { vibrar } from '../utils/vibrar';
 import { presionado } from '../utils/a11y';
 
 const fechaHora = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
+
+// Green text of the "Cierra…" pill, readable on its light green (or, in dark
+// mode, dark green) background.
+const VERDE_PILL = legible(colors.ok, fondoTema('#E6F4EC'));
 
 function cuandoCierra(d: Date) {
   const horas = (d.getTime() - Date.now()) / 36e5;
@@ -302,7 +306,7 @@ function TarjetaVotacion({
       <View style={styles.etiquetas}>
         <View style={[styles.pill, styles.pillAbierta]}>
           <View style={styles.punto} />
-          <Text style={[styles.pillTexto, { color: colors.ok }]}>{cuandoCierra(v.cierraEn)}</Text>
+          <Text style={[styles.pillTexto, { color: VERDE_PILL }]}>{cuandoCierra(v.cierraEn)}</Text>
         </View>
         <View style={styles.pill}>
           <Text style={styles.pillTexto}>{v.paraTodos ? 'Toda la plaza' : 'Algunas tiendas'}</Text>
@@ -389,7 +393,7 @@ function Resultados({ v }: { v: Votacion }) {
         return (
           <View key={o.id} style={{ gap: 5 }}>
             <View style={styles.resTop}>
-              <Text style={[styles.resEtq, gana && { color: colors.oxRed }]} numberOfLines={2}>
+              <Text style={[styles.resEtq, gana && { color: colors.rojoTexto }]} numberOfLines={2}>
                 {gana ? '🏆 ' : ''}
                 {o.texto}
               </Text>
@@ -711,9 +715,12 @@ function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPr
 
 function BotonChico({ texto, icono, onPress }: { texto: string; icono: string; onPress: () => void }) {
   return (
-    <Pressable style={styles.botonChico} onPress={onPress} accessibilityRole="button">
-      <Icon name={icono} size={13} color={colors.ink2} />
-      <Text style={styles.botonChicoTexto}>{texto}</Text>
+    // The pill looks small; the area to touch is 44 px tall.
+    <Pressable style={styles.botonChicoToque} onPress={onPress} accessibilityRole="button">
+      <View style={styles.botonChico}>
+        <Icon name={icono} size={13} color={colors.ink2} />
+        <Text style={styles.botonChicoTexto}>{texto}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -778,7 +785,8 @@ const styles = StyleSheet.create({
   yaVoto: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: radii.lg, backgroundColor: '#E6F4EC' },
   yaVotoTexto: { fontFamily: fontFamily.extrabold, fontSize: 14, color: colors.ok },
   pie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-  adminFila: { flexDirection: 'row', gap: 6 },
+  adminFila: { flexDirection: 'row', gap: 14 },
+  botonChicoToque: { minHeight: 44, justifyContent: 'center', marginVertical: -8 },
   botonChico: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -120,7 +120,7 @@ export function Leyenda({ items }: { items: Array<{ etiqueta: string; valor: str
       {items.map((x) => (
         <View key={x.etiqueta} style={styles.leyFila}>
           <View style={[styles.leyPunto, { backgroundColor: x.color }]} />
-          <Text style={styles.leyEtq} numberOfLines={1}>
+          <Text style={styles.leyEtq} numberOfLines={2}>
             {x.etiqueta}
           </Text>
           <Text style={styles.leyValor}>{x.valor}</Text>
@@ -274,7 +274,7 @@ export function Barras({
       {visibles.map((f) => (
         <View key={f.etiqueta} style={{ gap: 5 }}>
           <View style={styles.barTop}>
-            <Text style={[styles.barEtq, f.etiqueta === destacar && { color: colors.oxRed }]} numberOfLines={1}>
+            <Text style={[styles.barEtq, f.etiqueta === destacar && { color: colors.rojoTexto }]} numberOfLines={1}>
               {f.etiqueta}
             </Text>
             <Text style={styles.barValor}>{formato(f.valor)}</Text>

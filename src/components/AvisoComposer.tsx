@@ -15,7 +15,7 @@ import { enviarATodos } from '../services/avisosPush';
 import { ImagenNueva, prepararImagen, publishNotice } from '../services/notices';
 import { mejorarRedaccion, Sugerencia } from '../services/redactar';
 import { leerLlave, obtenerLlave, olvidarLlave } from '../services/sesion';
-import { colors, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
+import { colors, fondoTema, legible, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
 import { showAlert } from '../utils/alert';
 
 const KINDS: NoticeKind[] = ['policy', 'training', 'schedule', 'benefit'];
@@ -288,7 +288,7 @@ export function AvisoComposer({
 
 const styles = StyleSheet.create({
   mejorar: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#E6EFF8' },
-  mejorarTexto: { fontFamily: fontFamily.extrabold, fontSize: 13, color: colors.oxBlue },
+  mejorarTexto: { fontFamily: fontFamily.extrabold, fontSize: 13, color: legible(colors.oxBlue, fondoTema('#E6EFF8')) },
   avisoIa: { ...type.caption, color: colors.ink2, marginTop: 6 },
   sugerencia: { marginTop: 10, padding: 12, borderRadius: radii.lg, backgroundColor: '#F2F7FC', borderWidth: 1, borderColor: '#CFE0F2', gap: 6 },
   sugEtq: { fontFamily: fontFamily.extrabold, fontSize: 12, color: colors.oxBlue },
