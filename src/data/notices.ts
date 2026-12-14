@@ -28,6 +28,12 @@ export const noticeKindMeta: Record<
   vote: { label: 'Votación', icon: 'check', accent: 'green' },
 };
 
+// A kind this version of the app doesn't know (added in Supabase first, or an
+// old copy of the app in the browser's cache) shows as a plain "Aviso" instead
+// of breaking the whole Avisos tab.
+const AVISO_GENERAL = { label: 'Aviso', icon: 'doc', accent: 'oxGrad' } as const;
+export const metaDeAviso = (kind: string) => noticeKindMeta[kind as NoticeKind] ?? AVISO_GENERAL;
+
 export const noticeFilters: Array<{ key: NoticeFilter; label: string }> = [
   { key: 'all', label: 'Todos' },
   { key: 'unread', label: 'Sin leer' },

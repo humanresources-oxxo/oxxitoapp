@@ -36,6 +36,7 @@ import { EquipoDeTienda, EquipoResumen } from './EstructuraEquipo';
 import { showAlert } from '../utils/alert';
 import { compartirArchivo, MIME } from '../utils/compartir';
 import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { presionado } from '../utils/a11y';
 
 type Sesion = { nombre?: string } | null;
 
@@ -195,7 +196,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
 
           <View style={styles.vistas} accessibilityRole="tablist">
             {([['vacantes', 'Vacantes'], ['equipo', 'Equipo']] as const).map(([k, etq]) => (
-              <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: vista === k }} style={[styles.vistaBoton, vista === k && styles.vistaActiva]} onPress={() => setVista(k)}>
+              <Pressable key={k} accessibilityRole="tab" aria-selected={vista === k} style={[styles.vistaBoton, vista === k && styles.vistaActiva]} onPress={() => setVista(k)}>
                 <Text style={[styles.vistaTexto, vista === k && styles.vistaTextoActivo]}>{etq}</Text>
               </Pressable>
             ))}
@@ -433,7 +434,7 @@ function DetalleTienda({ t, equipo }: { t: TiendaEstructura; equipo: Colaborador
 
 function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} accessibilityState={{ selected: activo }}>
+    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} {...presionado(activo)}>
       <Text style={[styles.chipText, activo && styles.chipTextActivo]}>{texto}</Text>
     </Pressable>
   );

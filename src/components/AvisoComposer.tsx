@@ -253,7 +253,7 @@ export function AvisoComposer({
               ))}
             </View>
 
-            <Pressable style={styles.priorityRow} onPress={() => setPriority(!priority)} accessibilityRole="checkbox" accessibilityState={{ checked: priority }}>
+            <Pressable style={styles.priorityRow} onPress={() => setPriority(!priority)} accessibilityRole="checkbox" aria-checked={priority}>
               <View style={[styles.checkBox, !priority && styles.checkBoxEmpty]}>{priority ? <Icon name="check" size={14} color={colors.white} /> : null}</View>
               <Text style={styles.priorityText}>Marcar como prioritario</Text>
             </Pressable>

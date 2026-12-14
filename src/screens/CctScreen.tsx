@@ -22,6 +22,7 @@ import { Anillo, ColumnasApiladas, Desplegable, Leyenda } from '../components/Vi
 import { cargarCct, Cct, CctDatos, esOaxaca } from '../services/cct';
 import { normalizarNombre, sinAcentos } from '../services/gviz';
 import { colors, radii, shadows, type, fontFamily, gradients } from '../theme/tokens';
+import { presionado } from '../utils/a11y';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function fecha(iso?: string) {
@@ -469,7 +470,7 @@ function Fila({ etq, valor, ultimo }: { etq: string; valor?: string; ultimo?: bo
 
 function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} accessibilityState={{ selected: activo }}>
+    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} {...presionado(activo)}>
       <Text style={[styles.chipText, activo && styles.chipTextActivo]}>{texto}</Text>
     </Pressable>
   );

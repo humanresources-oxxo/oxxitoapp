@@ -34,6 +34,7 @@ function Key({ k, onKey, onDel, alto }: { k: string; onKey: OxKeypadProps['onKey
 
   return (
     <Pressable accessibilityRole="button"
+      accessibilityLabel={k === 'del' ? 'Borrar' : k}
       onPress={() => (k === 'del' ? onDel() : onKey(k))}
       onPressIn={pressIn}
       onPressOut={pressOut}

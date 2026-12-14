@@ -21,10 +21,12 @@ export function OxButton({ children, onPress, variant = 'primary', disabled, ico
 
   if (variant === 'primary') {
     if (disabled) {
+      // A real button, only switched off: the screen reader says "Continuar,
+      // botón, atenuado" instead of reading loose text.
       return (
-        <View style={[styles.base, styles.disabled, style]}>
+        <Pressable accessibilityRole="button" disabled aria-disabled style={[styles.base, styles.disabled, style]}>
           <Text style={[type.button, styles.textWhite, oscuro && styles.textoApagado]}>{children}</Text>
-        </View>
+        </Pressable>
       );
     }
     return (
@@ -50,7 +52,7 @@ export function OxButton({ children, onPress, variant = 'primary', disabled, ico
         onPress={onPress}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         style={({ pressed }) => [styles.base, styles.light, styles.shadowLight, pressed && styles.pressed, style]}
       >
         <Text style={[type.button, { color: colors.oxRedDark }]}>{children}</Text>
@@ -65,7 +67,7 @@ export function OxButton({ children, onPress, variant = 'primary', disabled, ico
         onPress={onPress}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         style={({ pressed }) => [styles.base, styles.outline, pressed && styles.pressed, style]}
       >
         <Text style={[type.button, { color: colors.ink }]}>{children}</Text>
@@ -80,7 +82,7 @@ export function OxButton({ children, onPress, variant = 'primary', disabled, ico
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       style={({ pressed }) => [styles.ghost, pressed && styles.pressed, style]}
     >
       <Text style={styles.ghostText}>{children}</Text>
