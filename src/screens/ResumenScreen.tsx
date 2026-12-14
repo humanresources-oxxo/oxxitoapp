@@ -15,12 +15,14 @@ import { BotonEncabezado, Encabezado } from '../components/Encabezado';
 import { PinUnaVez } from '../components/PinUnaVez';
 import { getJson, storageKeys } from '../services/appStorage';
 import { leerLlave } from '../services/sesion';
-import { colors, radii, type, fontFamily } from '../theme/tokens';
+import { colors, radii, type, fontFamily, oscuro } from '../theme/tokens';
 
 // Same domain as the app (Cloudflare passes /DashboardsOxxo/* to the dashboards
 // site, worker/index.js): on web a path is enough (and keeps the session key
-// readable by the page); native opens the full address.
-const FICHA_PATH = '/DashboardsOxxo/dashboards/ficha-plaza.html?embed=1';
+// readable by the page); native opens the full address. &tema= carries the
+// theme the app picked when it opened, so the ficha matches it (dark mode
+// without a flash of white).
+const FICHA_PATH = '/DashboardsOxxo/dashboards/ficha-plaza.html?embed=1&tema=' + (oscuro ? 'oscuro' : 'claro');
 export const FICHA_URL = 'https://conoxxo.plaza-oaxaca.workers.dev' + FICHA_PATH;
 
 export function ResumenScreen({ onBack }: { onBack: () => void }) {
