@@ -30,7 +30,7 @@ import {
   urgencia,
   Vacacion,
 } from '../services/vacaciones';
-import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { colors, gradients, legible, radii, shadows, type, fontFamily } from '../theme/tokens';
 import { presionado } from '../utils/a11y';
 
 type Sesion = { numeroEmpleado?: string; nombre?: string } | null;
@@ -248,7 +248,10 @@ const RANGO_SIN: { clave: string; etiqueta: string; color: string } = { clave: '
 const rangoAnt = (v: Vacacion) => RANGOS_ANT.find((r) => r.clave === clave(v.venceAnterior)) || RANGO_SIN;
 
 // Colores de las tarjetas del Dashboard 6 (borde izquierdo de cada indicador).
-const TONO = { rojo: '#D91F2D', naranja: '#C25A00', amarillo: '#A87C00', verde: '#157A49', azul: '#12608F', gris: colors.ink2 };
+const TONO_BASE = { rojo: '#D91F2D', naranja: '#C25A00', amarillo: '#A87C00', verde: '#157A49', azul: '#12608F', gris: colors.ink2 };
+// Written by hand, so dark mode doesn't touch them: each one adjusted to read
+// on the card (4.5:1) in both themes.
+const TONO = Object.fromEntries(Object.entries(TONO_BASE).map(([k, c]) => [k, legible(c, colors.card)])) as typeof TONO_BASE;
 type Tono = keyof typeof TONO;
 type FiltroKpi = 'vencido' | 'pronto' | 'aldia' | null;
 
@@ -460,7 +463,7 @@ function Equipo({ sesion, soloMisTiendas }: { sesion: Sesion; soloMisTiendas: bo
 
             <Capa titulo="Resumen ejecutivo" proposito="Días de vacaciones pendientes del último corte." primera />
             <View style={styles.kpis}>
-              <Kpi tono="azul" icono="user" etiqueta="Colaboradores" valor={num(equipo.length)} nota={`${tiendas} ${tiendas === 1 ? 'tienda' : 'tiendas'}`} />
+              <Kpi tono="azul" icono="user" etiqueta="Personas" valor={num(equipo.length)} nota={`${tiendas} ${tiendas === 1 ? 'tienda' : 'tiendas'}`} />
               <Kpi
                 tono="naranja"
                 icono="calendar"
@@ -635,7 +638,7 @@ function Equipo({ sesion, soloMisTiendas }: { sesion: Sesion; soloMisTiendas: bo
                       accessibilityRole="button"
                       {...presionado(valor === actual)}
                     >
-                      <Text style={[styles.opcionTxt, valor === actual && { color: colors.oxRed }]} numberOfLines={1}>
+                      <Text style={[styles.opcionTxt, valor === actual && { color: colors.rojoTexto }]} numberOfLines={1}>
                         {valor || 'Todos'}
                       </Text>
                       <Text style={styles.opcionNum}>{num(cuantos)}</Text>
@@ -741,7 +744,7 @@ function Tarjeta({ icono, titulo, badge, ayuda, children }: { icono: string; tit
           {titulo}
         </Text>
         {ayuda ? (
-          <Pressable onPress={() => setVerAyuda((x) => !x)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Qué muestra ${titulo}`}>
+          <Pressable onPress={() => setVerAyuda((x) => !x)} style={styles.ayudaToque} aria-expanded={verAyuda} accessibilityRole="button" accessibilityLabel={`Qué muestra ${titulo}`}>
             <Icon name="help" size={16} color={verAyuda ? colors.oxRed : colors.ink3} />
           </Pressable>
         ) : null}
@@ -799,7 +802,7 @@ function Responsables({ filas }: { filas: Array<{ nombre: string; vencido: numbe
 function Selector({ etiqueta, valor, onPress }: { etiqueta: string; valor: string; onPress: () => void }) {
   return (
     <Pressable style={[styles.chip, styles.selector, !!valor && styles.selectorActivo]} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${etiqueta}: ${valor || 'Todos'}`}>
-      <Text style={[styles.chipText, !!valor && { color: colors.oxRed }]} numberOfLines={1}>
+      <Text style={[styles.chipText, !!valor && { color: colors.rojoTexto }]} numberOfLines={1}>
         {etiqueta}: {valor || 'Todos'}
       </Text>
       <View style={{ transform: [{ rotate: '90deg' }] }}>
@@ -924,6 +927,8 @@ const styles = StyleSheet.create({
   kpiCheck: { position: 'absolute', top: -8, right: -8, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   ayudaKpi: { ...type.caption, color: colors.ink3, marginTop: -4 },
   tarjetaHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  // 44 px to touch around a 16 px icon, without moving the title.
+  ayudaToque: { padding: 14, margin: -14 },
   tarjetaTitulo: { flexShrink: 1, fontFamily: fontFamily.extrabold, fontSize: 15, color: colors.ink },
   badge: { flexShrink: 0, fontFamily: fontFamily.bold, fontSize: 12, color: colors.ink2, backgroundColor: colors.field, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radii.pill, overflow: 'hidden' },
   ayuda: { ...type.caption, color: colors.ink2, backgroundColor: colors.field, padding: 10, borderRadius: radii.md, marginTop: -4, marginBottom: 12, overflow: 'hidden' },

@@ -2,9 +2,9 @@
 // Design tokens — single source of truth, ported from oxxito.css (design handoff).
 // Conoxxo palette: red, yellow and blue taken from the Conoxxo logo.
 // In dark mode (theme/tema.ts) the neutrals swap for the dark palette.
-import { oscuro, paletaOscura } from './tema';
+import { fondoTema, legible, oscuro, paletaOscura } from './tema';
 
-export { oscuro };
+export { fondoTema, legible, oscuro };
 
 const claros = {
   oxRed: '#E30613',
@@ -25,6 +25,9 @@ const claros = {
   cream: '#FCEFE0',
   field: '#F5EEE8',
   ok: '#1F7F54',
+  // Red for small text written by hand (an active label, a count): the logo
+  // red in light mode; a lighter red in dark mode, 4.5:1 on the dark cards.
+  rojoTexto: '#E30613',
   white: '#FFFFFF',
   // Backdrop behind sheets and dialogs.
   velo: 'rgba(36,26,23,.5)',

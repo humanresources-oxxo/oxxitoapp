@@ -4,7 +4,7 @@
 // Gerente de plaza also publish ("Nuevo aviso", a floating button down by the
 // thumb, over the tab bar) and delete them here.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, ScrollView, StyleSheet, Text, View, RefreshControl } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Modal, ScrollView, StyleSheet, Text, View, RefreshControl, useWindowDimensions } from 'react-native';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,6 +39,11 @@ export function NotificationsScreen() {
   const [viewer, setViewer] = useState<NoticeImage | null>(null);
   const [composer, setComposer] = useState(false);
   const abajo = useSafeAreaInsets().bottom;
+  // "Nuevo aviso" folds to a round button on narrow phones and once the list
+  // scrolls, so it doesn't cover the notices' titles.
+  const ancho = useWindowDimensions().width;
+  const [bajando, setBajando] = useState(false);
+  const compacto = ancho < 380 || bajando;
   const [numero, setNumero] = useState('');
   const [canPublish, setCanPublish] = useState(false);
   const [reload, setReload] = useState(0);
@@ -178,6 +183,8 @@ export function NotificationsScreen() {
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.list, canPublish && styles.listConBoton]}
+        onScroll={canPublish ? (e) => setBajando(e.nativeEvent.contentOffset.y > 24) : undefined}
+        scrollEventThrottle={100}
         renderItem={({ item }) => <NoticeCard notice={item} onPress={() => openNotice(item)} />}
         ListHeaderComponent={
           <>
@@ -233,9 +240,9 @@ export function NotificationsScreen() {
 
       {canPublish ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Nuevo aviso" style={[styles.flotante, { bottom: 98 + abajo }]} onPress={() => setComposer(true)}>
-          <LinearGradient colors={gradients.oxGrad.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.flotanteFondo}>
-            <Icon name="edit" size={19} color={colors.white} strokeWidth={2.1} />
-            <Text style={styles.flotanteTexto}>Nuevo aviso</Text>
+          <LinearGradient colors={gradients.oxGrad.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={[styles.flotanteFondo, compacto && styles.flotanteCompacto]}>
+            <Icon name="edit" size={compacto ? 21 : 19} color={colors.white} strokeWidth={2.1} />
+            {compacto ? null : <Text style={styles.flotanteTexto}>Nuevo aviso</Text>}
           </LinearGradient>
         </Pressable>
       ) : null}
@@ -412,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deleteButton: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, paddingVertical: 8, paddingHorizontal: 14 },
+  deleteButton: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minHeight: 44, paddingHorizontal: 14 },
   deleteButtonText: { fontFamily: fontFamily.bold, fontSize: 13.5, color: colors.oxRed },
   screen: {
     flex: 1,
@@ -459,6 +466,7 @@ const styles = StyleSheet.create({
   listConBoton: { paddingBottom: 84 },
   flotante: { position: 'absolute', right: 16, borderRadius: radii.pill, ...shadows.button },
   flotanteFondo: { minHeight: 54, borderRadius: radii.pill, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 8, overflow: 'hidden' },
+  flotanteCompacto: { width: 54, paddingHorizontal: 0, justifyContent: 'center' },
   flotanteTexto: { fontFamily: fontFamily.extrabold, fontSize: 15.5, color: colors.white },
   card: {
     borderRadius: radii.xl,

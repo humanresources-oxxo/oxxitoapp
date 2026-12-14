@@ -256,7 +256,8 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
             <View style={styles.fila}>
               <Mini valor={pct(nominal)} texto="Nominal" tono={colors.oxRed} />
               <Mini valor={pct(salarioTotal)} texto="Salario total" tono={colors.oxRed} />
-              <Mini valor={pct(prestaciones)} texto="Prestaciones" tono={colors.oxRed} />
+              {/* Soft hyphen: on a narrow phone it breaks as "Presta-ciones", not mid-letter. */}
+              <Mini valor={pct(prestaciones)} texto={"Presta\u00ADciones"} tono={colors.oxRed} />
             </View>
           </View>
 
