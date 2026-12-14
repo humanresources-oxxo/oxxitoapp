@@ -31,6 +31,7 @@ import {
   Vacacion,
 } from '../services/vacaciones';
 import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { presionado } from '../utils/a11y';
 
 type Sesion = { numeroEmpleado?: string; nombre?: string } | null;
 type Vista = 'mias' | 'equipo';
@@ -90,14 +91,14 @@ export function VacacionesScreen({
       <Fondo />
       <Encabezado titulo="Vacaciones" eyebrow={`Plaza Oaxaca${actualizado ? ` · ${actualizado}` : ''}`} onBack={onBack} />
         {conEquipo ? (
-          <View style={styles.segmento}>
+          <View style={styles.segmento} accessibilityRole="tablist">
             {(['mias', 'equipo'] as Vista[]).map((v) => (
               <Pressable
                 key={v}
                 style={[styles.segBoton, vista === v && styles.segActivo]}
                 onPress={() => setVista(v)}
                 accessibilityRole="tab"
-                accessibilityState={{ selected: vista === v }}
+                aria-selected={vista === v}
               >
                 <Text style={[styles.segTexto, vista === v && styles.segTextoActivo]}>{v === 'mias' ? 'Mis vacaciones' : 'Mi equipo'}</Text>
               </Pressable>
@@ -632,7 +633,7 @@ function Equipo({ sesion, soloMisTiendas }: { sesion: Sesion; soloMisTiendas: bo
                         setSelector(null);
                       }}
                       accessibilityRole="button"
-                      accessibilityState={{ selected: valor === actual }}
+                      {...presionado(valor === actual)}
                     >
                       <Text style={[styles.opcionTxt, valor === actual && { color: colors.oxRed }]} numberOfLines={1}>
                         {valor || 'Todos'}
@@ -721,7 +722,7 @@ function Kpi({
   );
   const estilo = [styles.kpi, { borderLeftColor: color }, activo && { borderColor: color, borderWidth: 2, borderLeftWidth: 4, backgroundColor: '#FFFAF6' }];
   return onPress ? (
-    <Pressable style={estilo} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!activo }} accessibilityLabel={`${etiqueta}: ${valor}`}>
+    <Pressable style={estilo} onPress={onPress} accessibilityRole="button" {...presionado(!!activo)} accessibilityLabel={`${etiqueta}: ${valor}`}>
       {cuerpo}
     </Pressable>
   ) : (
@@ -810,7 +811,7 @@ function Selector({ etiqueta, valor, onPress }: { etiqueta: string; valor: strin
 
 function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} accessibilityState={{ selected: activo }}>
+    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} {...presionado(activo)}>
       <Text style={[styles.chipText, activo && styles.chipTextActivo]}>{texto}</Text>
     </Pressable>
   );

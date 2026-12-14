@@ -47,6 +47,7 @@ import {
   VACIO,
 } from '../utils/actaDocx';
 import { firmaPng, Trazo } from '../utils/firmaPng';
+import { pasoActual, presionado } from '../utils/a11y';
 
 const LOGO = require('../../assets/images/oxxo-logo-acta.png');
 
@@ -477,7 +478,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
               hitSlop={{ top: 12, bottom: 12 }}
               accessibilityRole="button"
               accessibilityLabel={`Ir al paso ${i + 1}: ${p.titulo}`}
-              accessibilityState={{ selected: i === paso }}
+              {...pasoActual(i === paso)}
             >
               <View style={[styles.pasoSeg, i < paso && styles.pasoHecho, i === paso && styles.pasoActivo]} />
             </Pressable>
@@ -511,7 +512,7 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
                   onPress={() => cambiar('tipo', t)}
                   style={[styles.chip, activo && styles.chipActivo, hayFirmas && !activo && styles.chipBloqueado]}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: activo }}
+                  {...presionado(activo)}
                 >
                   <Text style={[styles.chipText, activo && styles.chipTextActivo]}>{TIPOS[t].nombre}</Text>
                 </Pressable>

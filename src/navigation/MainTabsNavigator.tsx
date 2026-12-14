@@ -356,7 +356,7 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
                     onPress={() => ir(tab.key)}
                     accessibilityRole="tab"
                     accessibilityLabel={tab.key === 'notifications' && unreadNotices > 0 ? `Avisos: ${unreadNotices} sin leer` : tab.label}
-                    accessibilityState={{ selected: active }}
+                    aria-selected={active}
                   >
                     <View style={styles.tabIconWrap}>
                       <Icon name={tab.icon} size={21} color={active ? colors.white : colors.ink2} strokeWidth={active ? 2.1 : 1.8} />

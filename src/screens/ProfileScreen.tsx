@@ -244,7 +244,7 @@ function Apariencia() {
             <Pressable
               key={t.clave}
               accessibilityRole="radio"
-              accessibilityState={{ checked: activo }}
+              aria-checked={activo}
               style={[styles.temaBoton, activo && styles.temaBotonActivo]}
               onPress={() => (activo ? undefined : elegirTema(t.clave))}
             >

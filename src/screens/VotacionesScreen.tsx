@@ -33,6 +33,7 @@ import {
 import { colors, gradients, radii, shadows, type, fontFamily, hoja } from '../theme/tokens';
 import { confirmAlert, showAlert } from '../utils/alert';
 import { vibrar } from '../utils/vibrar';
+import { presionado } from '../utils/a11y';
 
 const fechaHora = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
@@ -324,7 +325,7 @@ function TarjetaVotacion({
                   style={[styles.opcion, activa && styles.opcionActiva]}
                   onPress={() => onElegir(o.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: activa }}
+                  aria-checked={activa}
                 >
                   <View style={[styles.radio, activa && styles.radioActivo]}>{activa ? <View style={styles.radioPunto} /> : null}</View>
                   <Text style={[styles.opcionTexto, activa && { color: colors.ink }]}>{o.texto}</Text>
@@ -664,7 +665,7 @@ function NuevaVotacionModal({
               <Text style={[styles.meta, { marginTop: 6 }]}>También se publica un aviso para todos.</Text>
             )}
 
-            <Pressable style={styles.casilla} onPress={() => setEnVivo((x) => !x)} accessibilityRole="checkbox" accessibilityState={{ checked: enVivo }}>
+            <Pressable style={styles.casilla} onPress={() => setEnVivo((x) => !x)} accessibilityRole="checkbox" aria-checked={enVivo}>
               <View style={[styles.check, !enVivo && styles.checkVacio]}>{enVivo ? <Icon name="check" size={14} color={colors.white} /> : null}</View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.opcionTexto}>Mostrar resultados al votar</Text>
@@ -702,7 +703,7 @@ function NuevaVotacionModal({
 
 function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} accessibilityState={{ selected: activo }}>
+    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} {...presionado(activo)}>
       <Text style={[styles.chipTexto, activo && { color: colors.white }]}>{texto}</Text>
     </Pressable>
   );

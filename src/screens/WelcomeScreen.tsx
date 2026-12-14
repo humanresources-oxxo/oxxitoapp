@@ -69,9 +69,12 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
 
       {/* Body */}
       <View style={styles.body}>
+        {/* tabIndex: with a keyboard (web) the text has nothing to focus, so the
+            scroll area itself takes the focus and the arrows move it. */}
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          tabIndex={0}
         >
           <Image source={LOGO} style={styles.logo} resizeMode="contain" accessibilityLabel="Conoxxo" />
           <Text style={styles.eyebrow}>Tu asistente del reglamento</Text>

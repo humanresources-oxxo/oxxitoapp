@@ -19,6 +19,7 @@ import { Anillo, Desplegable, Leyenda } from '../components/Visual';
 import { accionDe, cargarDilos, CasoDilos, contarPor, DIA_AGENDAR_N1, DIAS_ALERTA_ESCALAR, diasParaSiguiente, Dilos, MATRIZ_DILOS, nivelDe, NivelDilos, porAgendar, porEscalar } from '../services/dilos';
 import { normalizarNombre } from '../services/gviz';
 import { colors, gradients, radii, shadows, type, fontFamily } from '../theme/tokens';
+import { presionado } from '../utils/a11y';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function fecha(iso?: string) {
@@ -461,7 +462,7 @@ function TablaPlazas({ casos, plaza, onPlaza }: { casos: CasoDilos[]; plaza: str
               style={[styles.tPlaza, { height: ALTO_FILA }, i % 2 === 1 && styles.tAlterna, plaza === f.plaza && styles.tElegida]}
               onPress={() => onPlaza(f.plaza)}
               accessibilityRole="button"
-              accessibilityState={{ selected: plaza === f.plaza }}
+              {...presionado(plaza === f.plaza)}
               accessibilityLabel={`${titulo(f.plaza)}: ${f.folios} folios. Ver sus folios`}
             >
               <View style={[styles.punto, { backgroundColor: NIVEL_COLOR[f.peor].fuerte }]} />
@@ -516,7 +517,7 @@ function TablaPlazas({ casos, plaza, onPlaza }: { casos: CasoDilos[]; plaza: str
 
 function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} accessibilityState={{ selected: activo }}>
+    <Pressable accessibilityRole="button" style={[styles.chip, activo && styles.chipActivo]} onPress={onPress} {...presionado(activo)}>
       <Text style={[styles.chipText, activo && styles.chipTextActivo]}>{texto}</Text>
     </Pressable>
   );

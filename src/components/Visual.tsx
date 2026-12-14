@@ -9,6 +9,7 @@ import { Pressable } from './Pressable';
 import Svg, { Circle } from 'react-native-svg';
 import { Icon } from './Icon';
 import { colors, radii, shadows, fontFamily } from '../theme/tokens';
+import { presionado } from '../utils/a11y';
 
 // Card with a header that opens and closes the detail. The summary line says
 // what is inside, so the screen can stay short while closed.
@@ -34,7 +35,7 @@ export function Desplegable({
         style={styles.desHead}
         onPress={() => setAbierto((x) => !x)}
         accessibilityRole="button"
-        accessibilityState={{ expanded: abierto }}
+        aria-expanded={abierto}
         accessibilityLabel={titulo}
       >
         {icono ? (
@@ -157,7 +158,7 @@ export function Columnas({
               style={styles.colToque}
               onPress={() => onSelect?.(d.clave)}
               accessibilityRole="button"
-              accessibilityState={{ selected: activo }}
+              {...presionado(activo)}
               accessibilityLabel={`${d.etiqueta}${formato ? ': ' + formato(d.valor) : ''}`}
             >
               <View style={[styles.col, { height: `${Math.max(4, (d.valor / max) * 100)}%` }, activo && styles.colActiva]} />

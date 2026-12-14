@@ -20,7 +20,7 @@ import {
   NoticeFilter,
   noticeFilters,
   NoticeImage,
-  noticeKindMeta,
+  metaDeAviso,
 } from '../data/notices';
 import { avisosGuardados, cargarImagenAviso, deleteNotice, fetchNotices } from '../services/notices';
 import { cuando, esFalloRed } from '../utils/sinConexion';
@@ -246,7 +246,7 @@ export function NotificationsScreen() {
 }
 
 function NoticeCard({ notice, onPress }: { notice: Notice; onPress: () => void }) {
-  const meta = noticeKindMeta[notice.kind];
+  const meta = metaDeAviso(notice.kind);
 
   return (
     <Pressable accessibilityRole="button" style={[styles.card, !notice.read && styles.cardUnread]} onPress={onPress}>
@@ -345,7 +345,7 @@ function NoticeDetail({
   onImage: (image: NoticeImage) => void;
   onDelete?: () => void;
 }) {
-  const meta = noticeKindMeta[notice.kind];
+  const meta = metaDeAviso(notice.kind);
 
   return (
     <ScrollView style={{ alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
