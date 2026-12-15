@@ -8,7 +8,6 @@ import {
   ScrollView,
   StyleSheet,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,7 +40,6 @@ const FEATURES: { icon: string; bg: 'oxGrad' | 'blue' | 'green'; title: string; 
 ];
 
 export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
-  const { width } = useWindowDimensions();
   const heroTopPad = Platform.OS === 'ios' ? 72 : 18;
 
   return (

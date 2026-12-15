@@ -19,7 +19,7 @@ import { PinUnaVez } from '../components/PinUnaVez';
 import { getJson, storageKeys } from '../services/appStorage';
 import { esSinSesion } from '../services/sesion';
 import { Anillo, ColumnasApiladas, Desplegable, Leyenda } from '../components/Visual';
-import { cargarCct, Cct, CctDatos, esOaxaca } from '../services/cct';
+import { aumento, cargarCct, Cct, CctDatos, esOaxaca } from '../services/cct';
 import { normalizarNombre, sinAcentos } from '../services/gviz';
 import { colors, radii, shadows, type, fontFamily, gradients } from '../theme/tokens';
 import { presionado } from '../utils/a11y';
@@ -131,7 +131,8 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
 
   // Headline numbers.
   const colaboradores = filas.reduce((s, d) => s + (d.hc || 0), 0);
-  const nominal = media(filas.map((d) => (conEjercicio ? d.pctSalarioNominal : d.pctSalario)));
+  const hoja = conEjercicio ? 'ejercicio' : 'historico';
+  const nominal = media(filas.map((d) => aumento(d, hoja)));
   const salarioTotal = conEjercicio ? media(filas.map((d) => d.pctSalario)) : null;
   const prestaciones = media(filas.map((d) => d.pctPrestaciones));
   const cuenta = (f: (d: CctDatos) => string) => {
@@ -173,14 +174,14 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
   const oaxEjercicio = cct?.ejercicio.find((d) => esOaxaca(d) && d.anio === anio) || cct?.ejercicio.find(esOaxaca);
   const historial = useMemo(() => (cct?.historico || []).filter(esOaxaca).sort((a, b) => (b.anio || 0) - (a.anio || 0)), [cct]);
   const oax = oaxEjercicio || historial[0];
-  const oaxSubida = oax ? (oaxEjercicio ? oax.pctSalarioNominal : oax.pctSalario) : undefined;
+  const oaxSubida = oax ? aumento(oax, oaxEjercicio ? 'ejercicio' : 'historico') : undefined;
 
   const plazas = useMemo(() => {
     const n = normalizarNombre(texto);
     return [...filas]
-      .sort((a, b) => ((conEjercicio ? b.pctSalarioNominal : b.pctSalario) || 0) - ((conEjercicio ? a.pctSalarioNominal : a.pctSalario) || 0))
+      .sort((a, b) => (aumento(b, hoja) || 0) - (aumento(a, hoja) || 0))
       .filter((d) => !n || normalizarNombre(`${d.plaza} ${d.entidad} ${d.cluster} ${d.sindicato}`).includes(n));
-  }, [filas, texto, conEjercicio]);
+  }, [filas, texto, hoja]);
 
   const cargado = cct?.cargadoEl ? fecha(cct.cargadoEl.slice(0, 10)) : '';
   const pon = (k: keyof Filtros, v: string) => setFiltros((f) => ({ ...f, [k]: f[k] === v ? '' : v }));
@@ -396,7 +397,7 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
                     {d.entidad} · {d.sindicato} · {etiqueta(d.tipoRevision)}
                   </Text>
                 </View>
-                <Text style={styles.plazaPct}>+{pct(conEjercicio ? d.pctSalarioNominal : d.pctSalario)}</Text>
+                <Text style={styles.plazaPct}>+{pct(aumento(d, hoja))}</Text>
               </View>
             ))}
             {!texto && plazas.length > 10 ? <Text style={styles.nota}>Las 10 con mayor aumento; busca para ver las demás.</Text> : null}
