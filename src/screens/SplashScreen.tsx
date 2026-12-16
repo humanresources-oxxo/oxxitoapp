@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: 230,
-    height: 94, // conoxxo-logo.png is 1000x408
+    height: 94, // conoxxo-logo.png is 750x306 (3x the largest size shown)
   },
   tagline: {
     fontFamily: fontFamily.bold,
