@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: 176,
-    height: 72, // conoxxo-logo.png is 1000x408
+    height: 72, // conoxxo-logo.png is 750x306 (3x the largest size shown)
     marginLeft: -6,
     marginBottom: 14,
   },
