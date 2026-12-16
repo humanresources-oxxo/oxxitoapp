@@ -6,7 +6,6 @@
 // sheet is private, there is no public read anymore.
 import { leerLlave, SIN_SESION } from './sesion';
 
-export const SPREADSHEET_ID = '1EbUuyy-PRXiDwPmn9L14P93cGN6VXTyLfAHx-CE8M_A';
 export const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbwe_RcnVRkZy9x1YcRuum4qdLucIWLTVsnTZcMvQDyobo6f3ot-YG0Lv00hYS-1XEg/exec';
 

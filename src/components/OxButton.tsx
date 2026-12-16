@@ -1,7 +1,7 @@
 // src/components/OxButton.tsx
 // Buttons — ported from .ox-btn / .ox-btn.ghost / .ox-btn.light / .ox-btn.outline / .ox-btn.disabled
 import React from 'react';
-import { Pressable, Text, View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Pressable, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, gradients, radii, type, fontFamily, oscuro } from '../theme/tokens';
 
@@ -17,8 +17,6 @@ type OxButtonProps = {
 };
 
 export function OxButton({ children, onPress, variant = 'primary', disabled, icon, style }: OxButtonProps) {
-  const isGhost = variant === 'ghost';
-
   if (variant === 'primary') {
     if (disabled) {
       // A real button, only switched off: the screen reader says "Continuar,

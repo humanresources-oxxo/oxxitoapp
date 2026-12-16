@@ -224,23 +224,6 @@ export function Indicador({ valor, etiqueta, tono }: { valor: string; etiqueta: 
   );
 }
 
-// One bar split in segments, with its legend below.
-export function BarraApilada({ segmentos }: { segmentos: Array<{ etiqueta: string; valor: number; color: string; texto?: string }> }) {
-  const total = segmentos.reduce((s, x) => s + x.valor, 0) || 1;
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.apilada}>
-        {segmentos
-          .filter((s) => s.valor > 0)
-          .map((s) => (
-            <View key={s.etiqueta} style={{ flex: s.valor / total, backgroundColor: s.color }} />
-          ))}
-      </View>
-      <Leyenda items={segmentos.map((s) => ({ etiqueta: s.etiqueta, valor: s.texto ?? String(s.valor), color: s.color }))} />
-    </View>
-  );
-}
-
 // "▲ 3.2%" in green or "▼ 18%" in red, on a light pill (for a dark hero).
 export function Delta({ valor, texto }: { valor: number; texto: string }) {
   const sube = valor >= 0;
@@ -325,7 +308,6 @@ const styles = StyleSheet.create({
   indicador: { flex: 1, paddingVertical: 14, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', minHeight: 84 },
   indValor: { fontFamily: fontFamily.titulo, fontSize: 24, color: colors.ink },
   indEtq: { fontFamily: fontFamily.bold, fontSize: 11.5, color: colors.ink2, textAlign: 'center', marginTop: 4 },
-  apilada: { flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', backgroundColor: colors.field },
   delta: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: 'rgba(255,255,255,.22)', marginTop: 8 },
   deltaTexto: { fontFamily: fontFamily.extrabold, fontSize: 12.5, color: colors.white },
   barTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },

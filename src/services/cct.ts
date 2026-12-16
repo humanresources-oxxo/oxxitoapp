@@ -111,8 +111,3 @@ export function cargarCct(): Promise<Cct> {
   });
   return enMemoria;
 }
-
-export function promedio(valores: Array<number | undefined>) {
-  const v = valores.filter((x): x is number => typeof x === 'number');
-  return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
-}

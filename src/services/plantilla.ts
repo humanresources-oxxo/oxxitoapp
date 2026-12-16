@@ -9,12 +9,11 @@
 // would give the full date, which is what the first PIN asks for), and the
 // Apps Script only serves the tab to puestos with permisos (v72).
 // If DashboardsOxxo renames the tab or its columns, update this file too.
-import { clave, esPlaza, fechaConfiguracion, leerCsv, letra, normalizarNombre, PLAZA } from './gviz';
+import { clave, esPlaza, leerCsv, letra, normalizarNombre, PLAZA } from './gviz';
 import { esSinSesion } from './sesion';
 import { normalizarCr, normalizarTienda } from './tiendas';
 
 const TAB = 'Plantilla_Demograficos';
-const CONFIG_ID = 'plantilla';
 // Plaza is the second column (Region, Plaza, ...); checked against the header,
 // with the whole tab as fallback.
 const COL_PLAZA = 'B';
@@ -137,7 +136,6 @@ export function cargarPlantilla(): Promise<Plantilla | null> {
 }
 
 // Date of the last upload, from the Configuracion tab (row "plantilla").
-export const fechaPlantilla = () => fechaConfiguracion(CONFIG_ID);
 
 // --- Numbers for the screen ------------------------------------------------
 
