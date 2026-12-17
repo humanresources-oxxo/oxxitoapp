@@ -24,7 +24,7 @@ import { VotacionesScreen } from '../screens/VotacionesScreen';
 import { AlertaScreen } from '../screens/AlertaScreen';
 import { AltasScreen } from '../screens/AltasScreen';
 import { getJson, setJson, storageKeys } from '../services/appStorage';
-import { puedeLevantarActas, soloSusTiendas, veFicha } from '../services/actas';
+import { Accesos, accesosDe, SIN_ACCESOS } from '../services/actas';
 import { lookupEmployee, miPerfil } from '../services/auth';
 import { fetchNotices } from '../services/notices';
 import { contarPendientes } from '../services/votaciones';
@@ -42,7 +42,7 @@ import { colors, fontFamily, gradients, radii, sombraVidrio } from '../theme/tok
 // Casos DILOS and the team view of Vacaciones are only for some puestos.
 type TabKey = 'home' | 'chat' | 'directory' | 'notifications' | 'profile' | 'actas' | 'vacaciones' | 'estructura' | 'cuota' | 'cct' | 'dilos' | 'votaciones' | 'altas' | 'resumen' | 'alerta';
 
-type Sesion = { numeroEmpleado?: string; nombre?: string; tienda?: string; plaza?: string; puesto?: string; createdAt?: string };
+type Sesion = { numeroEmpleado?: string; nombre?: string; tienda?: string; plaza?: string; puesto?: string; createdAt?: string; secciones?: string[] | null };
 
 type TabItem = { key: TabKey; label: string; icon: string };
 
@@ -132,9 +132,7 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
   }, [activeTab]);
   const [chatHistory, setChatHistory] = useState<ChatHistoryItem[]>([]);
   const [firstName, setFirstName] = useState('');
-  const [canUseActas, setCanUseActas] = useState(false);
-  const [canSeeFicha, setCanSeeFicha] = useState(false);
-  const [onlyOwnStores, setOnlyOwnStores] = useState(false);
+  const [accesos, setAccesos] = useState<Accesos>(SIN_ACCESOS);
   const [unreadNotices, setUnreadNotices] = useState(0);
   const [pendingVotes, setPendingVotes] = useState<number | null>(null);
   const [numeroEmpleado, setNumeroEmpleado] = useState('');
@@ -183,9 +181,7 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
         return;
       }
       setFirstName(session?.nombre?.split(' ')[0] ?? '');
-      setCanUseActas(puedeLevantarActas(session?.puesto));
-      setCanSeeFicha(veFicha(session?.puesto));
-      setOnlyOwnStores(soloSusTiendas(session?.puesto));
+      setAccesos(accesosDe(session?.puesto, session?.secciones));
       setNumeroEmpleado(session?.numeroEmpleado ?? '');
       refreshPendingVotes(session?.numeroEmpleado ?? '');
       cargarMiVacacion(session.numeroEmpleado)
@@ -222,12 +218,10 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
           setPedirPin(true);
           return;
         }
-        const nueva = { ...session, nombre: r.nombre ?? session.nombre, tienda: r.tienda, plaza: r.plaza, puesto: r.puesto, createdAt: r.createdAt ?? session.createdAt };
+        const nueva = { ...session, nombre: r.nombre ?? session.nombre, tienda: r.tienda, plaza: r.plaza, puesto: r.puesto, createdAt: r.createdAt ?? session.createdAt, secciones: r.secciones ?? null };
         setJson(storageKeys.session, nueva);
         setFirstName(nueva.nombre?.split(' ')[0] ?? '');
-        setCanUseActas(puedeLevantarActas(nueva.puesto));
-        setCanSeeFicha(veFicha(nueva.puesto));
-        setOnlyOwnStores(soloSusTiendas(nueva.puesto));
+        setAccesos(accesosDe(nueva.puesto, nueva.secciones));
         leerLlave()
           .then((llave) => puedoAprobarAltas(nueva.puesto, llave))
           .then(setCanApprove)
@@ -273,8 +267,7 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
             history={chatHistory}
             firstName={firstName}
             unreadNotices={unreadNotices}
-            showActas={canUseActas}
-            showResumen={canSeeFicha}
+            accesos={accesos}
             pendingVotes={pendingVotes}
             showAltas={canApprove}
             pendingAltas={pendingAltas}
@@ -290,17 +283,17 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
       case 'profile':
         return <ProfileScreen onLogout={onLogout} />;
       case 'actas':
-        return canUseActas ? <ActasScreen onBack={() => ir('home')} /> : null;
+        return accesos.actas ? <ActasScreen onBack={() => ir('home')} /> : null;
       case 'estructura':
-        return canUseActas ? <EstructuraScreen onBack={() => ir('home')} soloMisTiendas={onlyOwnStores} /> : null;
+        return accesos.estructura ? <EstructuraScreen onBack={() => ir('home')} soloMisTiendas={accesos.soloSusTiendas} /> : null;
       case 'cuota':
-        return canUseActas ? <CuotaSindicalScreen onBack={() => ir('home')} soloMisTiendas={onlyOwnStores} /> : null;
+        return accesos.cuota ? <CuotaSindicalScreen onBack={() => ir('home')} soloMisTiendas={accesos.soloSusTiendas} /> : null;
       case 'dilos':
-        return canUseActas ? <DilosScreen onBack={() => ir('home')} /> : null;
+        return accesos.dilos ? <DilosScreen onBack={() => ir('home')} /> : null;
       case 'cct':
-        return canUseActas ? <CctScreen onBack={() => ir('home')} /> : null;
+        return accesos.cct ? <CctScreen onBack={() => ir('home')} /> : null;
       case 'resumen':
-        return canSeeFicha ? <ResumenScreen onBack={() => ir('home')} /> : null;
+        return accesos.resumen ? <ResumenScreen onBack={() => ir('home')} /> : null;
       case 'altas':
         return canApprove ? <AltasScreen onBack={() => ir('home')} onCambio={refreshAltas} /> : null;
       case 'votaciones':
@@ -309,11 +302,11 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
         // Botón de alerta: for everyone.
         return <AlertaScreen onBack={() => ir('home')} />;
       case 'vacaciones':
-        return <VacacionesScreen onBack={() => ir('home')} conEquipo={canUseActas} soloMisTiendas={onlyOwnStores} />;
+        return <VacacionesScreen onBack={() => ir('home')} conEquipo={accesos.vacacionesEquipo} soloMisTiendas={accesos.soloSusTiendas} />;
       default:
         return null;
     }
-  }, [activeTab, chatHistory, firstName, unreadNotices, canUseActas, canSeeFicha, onlyOwnStores, pendingVotes, numeroEmpleado, canApprove, pendingAltas, preguntaChat, vacationDays]);
+  }, [activeTab, chatHistory, firstName, unreadNotices, accesos, pendingVotes, numeroEmpleado, canApprove, pendingAltas, preguntaChat, vacationDays]);
 
   return (
     <View style={styles.shell}>

@@ -24,7 +24,8 @@ export async function lookupEmployee(numeroEmpleado: string): Promise<EmployeeLo
   return { exists: true, primerNombre: row.primer_nombre, hasPin: row.has_pin, pideFecha: !!row.pide_fecha };
 }
 
-export type Perfil = { numeroEmpleado: string; nombre: string; tienda?: string; plaza?: string; asesor?: string; puesto?: string; createdAt?: string };
+// secciones: the person's own list (migration 63); null = by puesto.
+export type Perfil = { numeroEmpleado: string; nombre: string; tienda?: string; plaza?: string; asesor?: string; puesto?: string; createdAt?: string; secciones?: string[] | null };
 
 // One's own data, with the session key (sesion_mi_perfil, migration 52).
 // null: there is no key, or the server no longer accepts it.
@@ -42,6 +43,7 @@ export async function miPerfil(): Promise<Perfil | null> {
     asesor: data.asesor ?? undefined,
     puesto: data.puesto ?? undefined,
     createdAt: data.created_at ?? undefined,
+    secciones: Array.isArray(data.secciones) ? data.secciones.map(String) : null,
   };
 }
 

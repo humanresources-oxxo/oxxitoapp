@@ -51,7 +51,7 @@ const revisar = (nombre, ok, detalle = '') => {
 // Playwright version downloads, e.g. in a dev container).
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
-async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0, tema = 'light', catalogo = '' }) {
+async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 13', escala = 0, tema = 'light', catalogo = '', secciones = null }) {
   const ctx = await browser.newContext({ ...devices[celular], colorScheme: tema });
   await ctx.addInitScript(
     ({ puesto, sesion, escala }) => {
@@ -80,7 +80,7 @@ async function abrir({ puesto, sesion = true, sinRed = false, celular = 'iPhone 
       llamadas.push({ fn, body: route.request().postDataJSON() });
       if (estado.sinRed && fn !== 'sesion_mi_perfil') return route.abort('internetdisconnected');
       const r = {
-        sesion_mi_perfil: { estado: 'ok', numero: '5843652', nombre: 'Prueba', tienda: 'Oficina', plaza: 'Oaxaca', asesor: '', puesto, created_at: null },
+        sesion_mi_perfil: { estado: 'ok', numero: '5843652', nombre: 'Prueba', tienda: 'Oficina', plaza: 'Oaxaca', asesor: '', puesto, created_at: null, secciones },
         acceso_empleado: [{ primer_nombre: 'Prueba', has_pin: true, pide_fecha: false }],
         sesion_buscar_reglamento: [ARTICULO],
         sesion_faq_aprobadas: FAQ,
@@ -154,6 +154,28 @@ const pestaña = async (page, nombre) => {
   revisar('tienda ve el Botón de alerta', t.includes('¿Necesitas ayuda?'));
   revisar('tienda sin desborde', (await ancho(page)) <= 391);
   revisar('tienda sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
+// 2a. Access by person (migration 63): a Recepcionista with her own list sees
+// exactly those tiles, not the whole bundle of the management puestos.
+{
+  const { ctx, page, errores } = await abrir({ puesto: 'RECEPCIONISTA', secciones: ['actas', 'estructura', 'vacaciones', 'resumen'] });
+  await page.waitForFunction(() => document.body.innerText.includes('Actas y formatos'), null, { timeout: 15000 }).catch(() => {});
+  const t = await texto(page);
+  for (const si of ['Resumen de plaza', 'Actas y formatos', 'Estructura', 'vacaciones']) revisar(`lista propia ve ${si}`, t.includes(si));
+  for (const no of ['Cuota sindical', 'Contratos colectivos', 'Casos DILOS']) revisar(`lista propia no ve ${no}`, !t.includes(no));
+  revisar('lista propia sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+{
+  // Same puesto without a list: as before (Resumen, no Actas).
+  const { ctx, page, errores } = await abrir({ puesto: 'RECEPCIONISTA' });
+  await page.waitForTimeout(1500);
+  const t = await texto(page);
+  revisar('recepcionista sin lista ve Resumen', t.includes('Resumen de plaza'));
+  revisar('recepcionista sin lista no ve Actas', !t.includes('Actas y formatos'));
+  revisar('recepcionista sin lista sin errores', !errores.length, errores.join(' | '));
   await ctx.close();
 }
 
@@ -332,4 +354,4 @@ if (fallas.length) {
   console.log(`Pantallas: ${fallas.length} fallas\n- ${fallas.join('\n- ')}`);
   process.exit(1);
 }
-console.log('Pantallas: todo bien (oficina, tienda, sin sesión, sin señal, celular chico, letra grande y modo oscuro)');
+console.log('Pantallas: todo bien (oficina, tienda, acceso por persona, sin sesión, sin señal, celular chico, letra grande y modo oscuro)');

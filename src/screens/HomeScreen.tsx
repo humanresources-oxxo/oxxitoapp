@@ -12,6 +12,7 @@ import { Icon } from '../components/Icon';
 import { Pressable } from '../components/Pressable';
 import { escalaTexto } from '../utils/escalaTexto';
 import { colors, fontFamily, gradients, radii, sombraVidrio, type, vidrio } from '../theme/tokens';
+import { Accesos, SIN_ACCESOS } from '../services/actas';
 
 export type HomeTarget =
   | 'chat'
@@ -42,10 +43,9 @@ type HomeScreenProps = {
   history: ChatHistoryItem[];
   firstName?: string;
   unreadNotices?: number;
-  // Actas y Formatos, Estructura, Cuota sindical and Contratos colectivos are only for some puestos (see services/actas.ts).
-  showActas?: boolean;
-  // Resumen (Ficha de Plaza): the puestos above plus every office puesto.
-  showResumen?: boolean;
+  // Management tiles (Resumen, Actas, Estructura, Cuota sindical, Contratos
+  // colectivos, DILOS): by puesto or by the person's own list (services/actas.ts).
+  accesos?: Accesos;
   // Open votaciones the employee hasn't voted in yet; null hides the tile
   // (backend not reachable, e.g. offline).
   pendingVotes?: number | null;
@@ -68,8 +68,7 @@ export function HomeScreen({
   history,
   firstName,
   unreadNotices = 0,
-  showActas = false,
-  showResumen = false,
+  accesos = SIN_ACCESOS,
   pendingVotes = null,
   showAltas = false,
   pendingAltas = 0,
@@ -81,17 +80,13 @@ export function HomeScreen({
   const apilar = escalaTexto > 1.1;
   const herramientas: Herramienta[] = [
     // The most important one: first and highlighted.
-    ...(showResumen ? [{ title: 'Resumen de plaza', desc: 'Vacantes, bajas y uso de estructura', icon: 'grid', target: 'resumen' as const, destacada: true }] : []),
+    ...(accesos.resumen ? [{ title: 'Resumen de plaza', desc: 'Vacantes, bajas y uso de estructura', icon: 'grid', target: 'resumen' as const, destacada: true }] : []),
     ...(showAltas ? [{ title: 'Altas por aprobar', desc: 'Cuentas nuevas de tu gente', icon: 'user', target: 'altas' as const, badge: pendingAltas }] : []),
-    ...(showActas
-      ? [
-          { title: 'Actas y formatos', desc: 'Levanta, firma y envía a RH', icon: 'clipboard', target: 'actas' as const },
-          { title: 'Estructura', desc: 'Ocupadas y vacantes por tienda', icon: 'chart', target: 'estructura' as const },
-          { title: 'Cuota sindical', desc: 'Descuentos por mes y tienda', icon: 'shield', target: 'cuota' as const },
-          { title: 'Contratos colectivos', desc: 'Revisión, aumento y comparativo', icon: 'book', target: 'cct' as const },
-          { title: 'Casos DILOS', desc: 'Casos abiertos de la Zona Centro Sur', icon: 'message', target: 'dilos' as const },
-        ]
-      : []),
+    ...(accesos.actas ? [{ title: 'Actas y formatos', desc: 'Levanta, firma y envía a RH', icon: 'clipboard', target: 'actas' as const }] : []),
+    ...(accesos.estructura ? [{ title: 'Estructura', desc: 'Ocupadas y vacantes por tienda', icon: 'chart', target: 'estructura' as const }] : []),
+    ...(accesos.cuota ? [{ title: 'Cuota sindical', desc: 'Descuentos por mes y tienda', icon: 'shield', target: 'cuota' as const }] : []),
+    ...(accesos.cct ? [{ title: 'Contratos colectivos', desc: 'Revisión, aumento y comparativo', icon: 'book', target: 'cct' as const }] : []),
+    ...(accesos.dilos ? [{ title: 'Casos DILOS', desc: 'Casos abiertos de la Zona Centro Sur', icon: 'message', target: 'dilos' as const }] : []),
   ];
 
   const dias = vacationDays === null ? null : Number.isInteger(vacationDays) ? String(vacationDays) : vacationDays.toFixed(1);
