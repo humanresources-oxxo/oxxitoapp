@@ -5,7 +5,7 @@ import { View, Text, StyleSheet, Platform  } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
 import { bajo, usePantallaBaja, ZonaTexto } from '../components/ZonaTexto';
-import { BearAvatar } from '../components/Bear';
+import { EmblemaAvatar } from '../components/Emblema';
 import { PinDots } from '../components/PinDots';
 import { OxKeypad } from '../components/OxKeypad';
 import { OxButton, GhostAccent } from '../components/OxButton';
@@ -144,7 +144,7 @@ export function VerifyScreen({
         {/* Text scrolls on short screens; the keypad always fits above the button. */}
         <ZonaTexto>
           <View style={[styles.head, baja && bajo.head]}>
-            <BearAvatar size={baja ? 44 : 64} />
+            <EmblemaAvatar size={baja ? 44 : 64} />
             {baja ? null : <Text style={[styles.kicker, { marginTop: 16 }]}>{temporal ? 'PIN nuevo' : 'Verificación'}</Text>}
             <Text style={[styles.title, baja && bajo.title, baja && { marginTop: 8 }]}>{temporal ? 'Crea tu PIN' : verifiedName ? `Hola, ${verifiedName}` : 'Hola'}</Text>
             <Text style={[styles.sub, baja && bajo.sub, { textAlign: 'center' }]}>

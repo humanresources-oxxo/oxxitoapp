@@ -11,7 +11,7 @@ import path from 'node:path';
 import { chromium, devices } from 'playwright';
 
 const DIST = path.resolve('dist');
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 // Static server with the single-page fallback, like Cloudflare.
 const servidor = http.createServer(async (req, res) => {
@@ -152,13 +152,42 @@ const pestaña = async (page, nombre) => {
   revisar('tienda no ve Resumen', !t.includes('Resumen de plaza'));
   revisar('tienda no ve Actas', !t.includes('Actas y formatos'));
   revisar('tienda ve el Botón de alerta', t.includes('¿Necesitas ayuda?'));
-  // The form is another site: the link it opens is recorded, never really opened.
-  await page.evaluate(() => { window.__abiertas = []; window.open = (u) => { window.__abiertas.push(String(u)); return null; }; });
-  await page.getByText('¿Necesitas ayuda?').first().click();
-  const abiertas = await page.evaluate(() => window.__abiertas);
-  revisar('el Botón de alerta abre el formulario', abiertas[0] === 'https://dashboardsoxxo.plaza-oaxaca.workers.dev/alerta/', JSON.stringify(abiertas));
   revisar('tienda sin desborde', (await ancho(page)) <= 391);
   revisar('tienda sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
+// 2b. Botón de alerta: the report screen, from Inicio to "Reporte enviado".
+// The Apps Script is answered here: nothing is mailed.
+{
+  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Centro OAX,50AAA,TABASCO,Plaza Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Plaza Oaxaca,,SI\n';
+  const { ctx, page, errores } = await abrir({ puesto: null, catalogo });
+  const enviados = [];
+  await ctx.route('https://script.google.com/**', (route) => {
+    const cuerpo = JSON.parse(route.request().postData() || '{}');
+    if (cuerpo.action !== 'enviarAlerta') return route.fallback();
+    enviados.push(cuerpo);
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.getByText('¿Necesitas ayuda?').first().click();
+  const abierta = await page.getByText('¿Qué quieres reportar?').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+  revisar('alerta: abre su pantalla', abierta);
+  if (abierta) {
+    revisar('alerta: sin desborde', (await ancho(page)) <= 391);
+    await page.getByText('Enviar reporte', { exact: true }).click();
+    revisar('alerta: pide el tema', (await page.getByText('Elige qué quieres reportar.').count()) > 0);
+    await page.getByText('Incapacidad', { exact: true }).click();
+    await page.getByLabel('Tienda', { exact: true }).fill('centro');
+    await page.getByText('Centro OAX', { exact: true }).click();
+    await page.getByLabel('Descripción').fill('Prueba de reporte');
+    await page.getByText('Enviar reporte', { exact: true }).click();
+    const listo = await page.getByText('Reporte enviado').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+    revisar('alerta: se envía', listo && enviados.length === 1);
+    const e = enviados[0] || {};
+    revisar('alerta: datos del reporte', e.action === 'enviarAlerta' && e.tipo === 'Incapacidad' && e.tienda === 'Centro OAX' && e.cr === '50AAA' && e.descripcion === 'Prueba de reporte', JSON.stringify(e));
+    revisar('alerta: anónimo si no pone su nombre', e.nombre === '' && !('llave' in e) && !JSON.stringify(e).includes('5843652'), JSON.stringify(e));
+  }
+  revisar('alerta sin errores', !errores.length, errores.join(' | '));
   await ctx.close();
 }
 

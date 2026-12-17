@@ -3,10 +3,10 @@
 // own numbers (vacation days, unread avisos, open votaciones) — and the
 // management tools of the puestos with permissions go in one list below.
 import React from 'react';
-import { Image, Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BearAvatar } from '../components/Bear';
+import { EmblemaAvatar } from '../components/Emblema';
 import { Fondo } from '../components/Fondo';
 import { Icon } from '../components/Icon';
 import { Pressable } from '../components/Pressable';
@@ -26,7 +26,8 @@ export type HomeTarget =
   | 'dilos'
   | 'votaciones'
   | 'altas'
-  | 'resumen';
+  | 'resumen'
+  | 'alerta';
 
 export type ChatHistoryItem = {
   id: string;
@@ -55,10 +56,8 @@ type HomeScreenProps = {
   vacationDays?: number | null;
 };
 
-// Botón de alerta · CERCA SIEMPRE: the public form where anyone reports to
-// RH (DashboardsOxxo /alerta/, no session, name optional). It is a web page:
-// it opens in the browser, on the phone and on the web.
-export const ALERTA_URL = 'https://dashboardsoxxo.plaza-oaxaca.workers.dev/alerta/';
+// Botón de alerta · CERCA SIEMPRE: opens its own screen (AlertaScreen), a
+// report to RH with the name optional.
 const PERRITO_ALERTA = require('../../assets/images/perrito-alerta.png');
 
 type Herramienta = { title: string; desc: string; icon: string; target: HomeTarget; badge?: number; destacada?: boolean };
@@ -103,7 +102,7 @@ export function HomeScreen({
 
       <SafeAreaView edges={['top']}>
         <View style={styles.header}>
-          <BearAvatar size={46} />
+          <EmblemaAvatar size={46} />
           <View style={styles.headerCopy}>
             <Text style={styles.eyebrow}>Conoxxo · Plaza Oaxaca</Text>
             <Text style={styles.title} numberOfLines={1}>
@@ -172,10 +171,10 @@ export function HomeScreen({
 
         {/* For everyone: the dog peeks over the card's top edge, like on the form. */}
         <Pressable
-          accessibilityRole="link"
+          accessibilityRole="button"
           accessibilityLabel="Botón de alerta. ¿Necesitas ayuda? Repórtalo directo a Recursos Humanos"
           style={styles.alerta}
-          onPress={() => Linking.openURL(ALERTA_URL)}
+          onPress={() => onOpenTab('alerta')}
         >
           <LinearGradient colors={['#B5101D', '#6E0B15', '#2A0709']} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 1 }} style={styles.alertaFondo} />
           <View style={[styles.alertaCopy, (estrecho || apilar) && styles.alertaCopyCompacta]}>

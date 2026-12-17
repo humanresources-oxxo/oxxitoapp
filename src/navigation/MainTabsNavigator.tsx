@@ -21,6 +21,7 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { FICHA_URL, ResumenScreen } from '../screens/ResumenScreen';
 import { VacacionesScreen } from '../screens/VacacionesScreen';
 import { VotacionesScreen } from '../screens/VotacionesScreen';
+import { AlertaScreen } from '../screens/AlertaScreen';
 import { AltasScreen } from '../screens/AltasScreen';
 import { getJson, setJson, storageKeys } from '../services/appStorage';
 import { puedeLevantarActas, soloSusTiendas, veFicha } from '../services/actas';
@@ -36,10 +37,10 @@ import { registrarUso } from '../services/uso';
 import { PinUnaVez } from '../components/PinUnaVez';
 import { colors, fontFamily, gradients, radii, sombraVidrio } from '../theme/tokens';
 
-// 'actas', 'vacaciones', 'estructura', 'cuota', 'cct', 'dilos' and 'votaciones' are not in the tab
+// 'actas', 'vacaciones', 'estructura', 'cuota', 'cct', 'dilos', 'votaciones' and 'alerta' are not in the tab
 // bar: they open from Inicio. Actas, Estructura, Cuota sindical, Contratos colectivos,
 // Casos DILOS and the team view of Vacaciones are only for some puestos.
-type TabKey = 'home' | 'chat' | 'directory' | 'notifications' | 'profile' | 'actas' | 'vacaciones' | 'estructura' | 'cuota' | 'cct' | 'dilos' | 'votaciones' | 'altas' | 'resumen';
+type TabKey = 'home' | 'chat' | 'directory' | 'notifications' | 'profile' | 'actas' | 'vacaciones' | 'estructura' | 'cuota' | 'cct' | 'dilos' | 'votaciones' | 'altas' | 'resumen' | 'alerta';
 
 type Sesion = { numeroEmpleado?: string; nombre?: string; tienda?: string; plaza?: string; puesto?: string; createdAt?: string };
 
@@ -304,6 +305,9 @@ export function MainTabsNavigator({ onLogout }: { onLogout: () => void }) {
         return canApprove ? <AltasScreen onBack={() => ir('home')} onCambio={refreshAltas} /> : null;
       case 'votaciones':
         return <VotacionesScreen onBack={() => ir('home')} onCambio={() => refreshPendingVotes()} />;
+      case 'alerta':
+        // Botón de alerta: for everyone.
+        return <AlertaScreen onBack={() => ir('home')} />;
       case 'vacaciones':
         return <VacacionesScreen onBack={() => ir('home')} conEquipo={canUseActas} soloMisTiendas={onlyOwnStores} />;
       default:

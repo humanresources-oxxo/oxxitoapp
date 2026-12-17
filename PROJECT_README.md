@@ -8,7 +8,7 @@ a partir del design handoff (`design_handoff_oxxito_app`).
 🎨 **Marca Conoxxo:** la app se llama Conoxxo. Logo en `assets/images/conoxxo-logo.png`
   (y el emblema circular en `conoxxo-emblem.png`, base de los íconos de app, web y Android).
   Paleta del logo en `src/theme/tokens.ts`: rojo `#E30613`, amarillo `#F6B800`, azul
-  `#005AAE`. Se conserva el osito como mascota. La dirección web sigue siendo `/oxxitoapp/`
+  `#005AAE`. Ya no hay osito: donde estaba va el emblema (`src/components/Emblema.tsx`, copia de 300 px en `conoxxo-emblema-chico.png`). La dirección web sigue siendo `/oxxitoapp/`
   y las llaves guardadas (`oxxito:*`) no cambian, para no cerrar sesiones ni romper la app
   instalada. Al publicar, `index.html` lleva title "Conoxxo" y `theme-color` `#E30613`
   (lo pone `scripts/patch-web-index.mjs`).
