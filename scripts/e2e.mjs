@@ -117,6 +117,7 @@ const pestaña = async (page, nombre) => {
   const inicio = await texto(page);
   revisar('oficina ve Resumen de plaza', inicio.includes('Resumen de plaza'));
   revisar('oficina ve Actas', inicio.includes('Actas y formatos'));
+  revisar('oficina ve el Botón de alerta', inicio.includes('¿Necesitas ayuda?'));
   for (const [tab, titulo] of [['Avisos', 'Cambio de horario'], ['Directorio', 'Recepción de RH'], ['Perfil', 'Prueba'], ['Chat', 'Asistente']]) {
     await pestaña(page, tab);
     const t = await texto(page);
@@ -150,6 +151,12 @@ const pestaña = async (page, nombre) => {
   const t = await texto(page);
   revisar('tienda no ve Resumen', !t.includes('Resumen de plaza'));
   revisar('tienda no ve Actas', !t.includes('Actas y formatos'));
+  revisar('tienda ve el Botón de alerta', t.includes('¿Necesitas ayuda?'));
+  // The form is another site: the link it opens is recorded, never really opened.
+  await page.evaluate(() => { window.__abiertas = []; window.open = (u) => { window.__abiertas.push(String(u)); return null; }; });
+  await page.getByText('¿Necesitas ayuda?').first().click();
+  const abiertas = await page.evaluate(() => window.__abiertas);
+  revisar('el Botón de alerta abre el formulario', abiertas[0] === 'https://dashboardsoxxo.plaza-oaxaca.workers.dev/alerta/', JSON.stringify(abiertas));
   revisar('tienda sin desborde', (await ancho(page)) <= 391);
   revisar('tienda sin errores', !errores.length, errores.join(' | '));
   await ctx.close();

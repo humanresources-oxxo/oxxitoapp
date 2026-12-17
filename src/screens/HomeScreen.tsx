@@ -3,7 +3,7 @@
 // own numbers (vacation days, unread avisos, open votaciones) — and the
 // management tools of the puestos with permissions go in one list below.
 import React from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BearAvatar } from '../components/Bear';
@@ -54,6 +54,12 @@ type HomeScreenProps = {
   // Own vacation days left; null while unknown.
   vacationDays?: number | null;
 };
+
+// Botón de alerta · CERCA SIEMPRE: the public form where anyone reports to
+// RH (DashboardsOxxo /alerta/, no session, name optional). It is a web page:
+// it opens in the browser, on the phone and on the web.
+export const ALERTA_URL = 'https://dashboardsoxxo.plaza-oaxaca.workers.dev/alerta/';
+const PERRITO_ALERTA = require('../../assets/images/perrito-alerta.png');
 
 type Herramienta = { title: string; desc: string; icon: string; target: HomeTarget; badge?: number; destacada?: boolean };
 
@@ -163,6 +169,22 @@ export function HomeScreen({
             />
           ) : null}
         </View>
+
+        {/* For everyone: the dog peeks over the card's top edge, like on the form. */}
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Botón de alerta. ¿Necesitas ayuda? Repórtalo directo a Recursos Humanos"
+          style={styles.alerta}
+          onPress={() => Linking.openURL(ALERTA_URL)}
+        >
+          <LinearGradient colors={['#B5101D', '#6E0B15', '#2A0709']} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 1 }} style={styles.alertaFondo} />
+          <View style={[styles.alertaCopy, (estrecho || apilar) && styles.alertaCopyCompacta]}>
+            <Text style={styles.alertaEyebrow}>BOTÓN DE ALERTA</Text>
+            <Text style={styles.alertaTitle}>¿Necesitas ayuda?</Text>
+            <Text style={styles.alertaDesc}>Repórtalo directo a RH. Tu nombre es opcional.</Text>
+          </View>
+          <Image source={PERRITO_ALERTA} style={[styles.alertaPerrito, (estrecho || apilar) && styles.alertaPerritoCompacto]} resizeMode="contain" accessibilityIgnoresInvertColors />
+        </Pressable>
 
         {herramientas.length ? (
           <>
@@ -321,5 +343,17 @@ const styles = StyleSheet.create({
   rowDesc: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.ink2, marginTop: 2 },
   badge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: colors.oxRed, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: fontFamily.extrabold, fontSize: 12.5, color: colors.white },
+  // Room above for the dog's head, which sticks out of the card.
+  alerta: { marginTop: 40, minHeight: 108, borderRadius: 24, justifyContent: 'center', ...sombraVidrio },
+  alertaFondo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 24 },
+  alertaCopy: { paddingLeft: 18, paddingRight: 158, paddingVertical: 16 },
+  alertaEyebrow: { ...type.eyebrowSm, color: '#FFD2D6' },
+  alertaTitle: { fontFamily: fontFamily.titulo, fontSize: 21, lineHeight: 26, color: colors.white, marginTop: 2 },
+  alertaDesc: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,.92)', marginTop: 4 },
+  // Its bottom edge is cut straight and sits on the card's bottom edge; the head sticks out the top.
+  alertaPerrito: { position: 'absolute', right: 12, bottom: 0, width: 163, height: 140 },
+  // Narrow phones (iPhone SE) or big text: a smaller dog, so "¿Necesitas" fits whole.
+  alertaCopyCompacta: { paddingRight: 108 },
+  alertaPerritoCompacto: { right: 6, width: 112, height: 96 },
 
 });
