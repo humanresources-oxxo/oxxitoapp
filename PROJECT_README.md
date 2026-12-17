@@ -19,7 +19,9 @@ a partir del design handoff (`design_handoff_oxxito_app`).
   propia, sin barra de pestañas y con botón de regresar.
 - **Inicio:** campo "Pregúntale al reglamento", consultas recientes (al tocarlas se vuelven a
   preguntar), "Para ti" (días de vacaciones, avisos sin leer, votaciones por votar) y la lista
-  "Gestión" según el puesto.
+  "Gestión" según el puesto. Para todos, entre "Para ti" y "Gestión", la tarjeta del **Botón de
+  alerta · CERCA SIEMPRE** (con el perrito asomándose) abre en el navegador el formulario público
+  de reportes a RH (`https://dashboardsoxxo.plaza-oaxaca.workers.dev/alerta/`, de DashboardsOxxo).
 - **Atrás:** el botón de Android y el atrás del navegador regresan a Inicio en vez de salir
   (`MainTabsNavigator`: `BackHandler` + una entrada de historial en web).
 - **Chat:** la conversación se guarda en el teléfono (`oxxito:chatMessages`, se borra al cerrar
