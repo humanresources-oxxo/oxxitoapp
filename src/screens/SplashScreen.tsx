@@ -1,16 +1,15 @@
 // src/screens/SplashScreen.tsx
-// App-open animation. The bear drops in on a soft halo and keeps floating
-// while he waves (the GIF), his "¡Hola!" pops out next to his head, a few
-// stars twinkle around him, and the logo comes up with a thin bar that fills
-// while the app gets ready. With "reduce motion" on, everything is shown in
+// App-open animation. The Conoxxo emblem drops in on a soft halo and keeps
+// floating, a few stars twinkle around it, and the logo comes up with a thin
+// bar that fills while the app gets ready. With "reduce motion" on, everything is shown in
 // place, without movement.
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Image, StyleSheet, Animated, Easing, AccessibilityInfo } from 'react-native';
+import { View, Image, StyleSheet, Animated, Easing, AccessibilityInfo } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { EMBLEMA_IMG } from '../components/Emblema';
 import { Icon } from '../components/Icon';
 import { gradients, colors, fontFamily, radii } from '../theme/tokens';
 
-const BEAR_GIF = require('../../assets/images/osito_saludando.gif');
 const LOGO = require('../../assets/images/conoxxo-logo.png');
 
 // Same total time as before, so opening the app is not slower.
@@ -18,7 +17,7 @@ const SALIDA = 2300;
 const FIN = 2820;
 const ANCHO_BARRA = 132;
 
-// Stars around the bear: where, how big and when each one starts.
+// Stars around the emblem: where, how big and when each one starts.
 const ESTRELLAS = [
   { top: 34, left: 2, size: 26, color: colors.oxGold, delay: 650 },
   { top: 132, right: -6, size: 19, color: colors.oxRed, delay: 900 },
@@ -28,10 +27,9 @@ const ESTRELLAS = [
 
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   const v = useRef({
-    entra: new Animated.Value(0), // bear: 0 below and small -> 1 in place
+    entra: new Animated.Value(0), // emblem: 0 below and small -> 1 in place
     halo: new Animated.Value(0),
     flota: new Animated.Value(0), // idle float, 0 <-> 1
-    burbuja: new Animated.Value(0),
     logo: new Animated.Value(0),
     lema: new Animated.Value(0),
     barra: new Animated.Value(0),
@@ -47,11 +45,11 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
     const nativo = { useNativeDriver: true };
 
     const animar = () => {
-      // Bear: springs up into place over its halo.
+      // Emblem: springs up into place over its halo.
       Animated.spring(v.entra, { toValue: 1, damping: 9, stiffness: 110, mass: 0.8, ...nativo }).start();
       Animated.timing(v.halo, { toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.4)), ...nativo }).start();
 
-      // Then he floats gently for as long as the splash is up.
+      // Then it floats gently for as long as the splash is up.
       luego(650, () => {
         const flotar = Animated.loop(
           Animated.sequence([
@@ -62,9 +60,6 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
         bucles.push(flotar);
         flotar.start();
       });
-
-      // "¡Hola!" pops out of his head with a little swing.
-      luego(800, () => Animated.spring(v.burbuja, { toValue: 1, damping: 7, stiffness: 150, mass: 0.7, ...nativo }).start());
 
       // Stars twinkle, one after another.
       ESTRELLAS.forEach((e, i) =>
@@ -91,7 +86,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
     };
 
     const quieto = () => {
-      [v.entra, v.halo, v.burbuja, v.logo, v.lema, v.barra].forEach((x) => x.setValue(1));
+      [v.entra, v.halo, v.logo, v.lema, v.barra].forEach((x) => x.setValue(1));
       luego(1500, onDone);
     };
 
@@ -126,7 +121,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
               <View style={styles.haloDentro} />
             </Animated.View>
 
-            {/* His shadow on the floor shrinks a little when he floats up. */}
+            {/* Its shadow on the floor shrinks a little when it floats up. */}
             <Animated.View style={[styles.sombra, { opacity: rango(v.entra, 0, 1), transform: [{ scaleX: rango(v.flota, 1, 0.86) }] }]} />
 
             {ESTRELLAS.map(({ size, color, delay, ...pos }, i) => (
@@ -151,27 +146,9 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
                 transform: [{ translateY: Animated.add(rango(v.entra, 70, 0), rango(v.flota, 0, -7)) }, { scale: rango(v.entra, 0.4, 1) }],
               }}
             >
-              <Image source={BEAR_GIF} style={styles.bearImg} resizeMode="contain" accessibilityLabel="Osito saludando" />
+              <Image source={EMBLEMA_IMG} style={styles.emblema} resizeMode="contain" accessibilityLabel="Conoxxo" />
             </Animated.View>
 
-            <Animated.View
-              style={[
-                styles.bubble,
-                {
-                  opacity: v.burbuja.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
-                  transform: [
-                    { translateY: Animated.add(rango(v.burbuja, 16, 0), rango(v.flota, 0, -4)) },
-                    { scale: rango(v.burbuja, 0.3, 1) },
-                    { rotate: v.burbuja.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '4deg'] }) },
-                  ],
-                },
-              ]}
-            >
-              <Text style={styles.bubbleText} numberOfLines={1}>
-                ¡Hola! 👋
-              </Text>
-              <View style={styles.bubbleCola} />
-            </Animated.View>
           </View>
         </Animated.View>
 
@@ -225,48 +202,18 @@ const styles = StyleSheet.create({
   haloDentro: { width: 176, height: 176, borderRadius: 88, backgroundColor: 'rgba(255,255,255,.7)' },
   sombra: {
     position: 'absolute',
-    bottom: -4,
+    bottom: 48, // just under the emblem
     width: 116,
     height: 12,
     borderRadius: 6,
     backgroundColor: 'rgba(36,26,23,.09)',
   },
   estrella: { position: 'absolute' },
-  bearImg: {
-    width: 196,
-    height: 274, // osito_saludando.gif is 561x785
-  },
-  // Next to his right ear, with the tail pointing at him.
-  bubble: {
-    position: 'absolute',
-    top: -20,
-    left: 146,
-    width: 108,
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 18,
-    shadowColor: 'rgba(120,30,8,1)',
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
-  },
-  bubbleCola: {
-    position: 'absolute',
-    left: 16,
-    bottom: -5,
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    backgroundColor: colors.white,
-    transform: [{ rotate: '45deg' }],
-  },
-  bubbleText: {
-    fontFamily: fontFamily.extrabold,
-    fontSize: 16,
-    color: colors.ink,
+  // Its bottom a little above the shadow, centered on the halo.
+  emblema: {
+    width: 168,
+    height: 168,
+    marginBottom: 64,
   },
   wordWrap: {
     position: 'absolute',

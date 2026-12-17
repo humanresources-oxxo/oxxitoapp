@@ -7,7 +7,7 @@ import { View, Text, StyleSheet, Platform, ActivityIndicator, ScrollView } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StepsHeader } from '../components/StepsHeader';
 import { bajo, usePantallaBaja, useSinSubtitulo, ZonaTexto } from '../components/ZonaTexto';
-import { Bear } from '../components/Bear';
+import { Emblema } from '../components/Emblema';
 import { OxField, OxLabel, OxHint } from '../components/OxField';
 import { PinDots } from '../components/PinDots';
 import { OxKeypad } from '../components/OxKeypad';
@@ -146,7 +146,7 @@ export function RegisterScreen({
           <ScrollView contentContainerStyle={styles.esperaScroll} showsVerticalScrollIndicator={false}>
             <View style={styles.espera}>
               <View style={styles.esperaOso}>
-                <Bear size={92} glow="rgba(227,6,19,.10)" />
+                <Emblema size={92} glow="rgba(227,6,19,.10)" />
               </View>
               <Text style={[styles.title, styles.centro]}>Tu PIN te lo da RH</Text>
               <Text style={[styles.sub, styles.centro]}>
@@ -180,7 +180,7 @@ export function RegisterScreen({
           <ScrollView contentContainerStyle={styles.esperaScroll} showsVerticalScrollIndicator={false}>
             <View style={styles.espera}>
               <View style={styles.esperaOso}>
-                <Bear size={92} glow="rgba(227,6,19,.10)" />
+                <Emblema size={92} glow="rgba(227,6,19,.10)" />
               </View>
               <Text style={[styles.title, styles.centro]}>¡Listo! Falta un paso</Text>
               <Text style={[styles.sub, styles.centro]}>Para cuidar tu cuenta, tu asesor o Recursos Humanos tiene que aprobarla.</Text>

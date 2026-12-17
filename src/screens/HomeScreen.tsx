@@ -6,7 +6,7 @@ import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BearAvatar } from '../components/Bear';
+import { EmblemaAvatar } from '../components/Emblema';
 import { Fondo } from '../components/Fondo';
 import { Icon } from '../components/Icon';
 import { Pressable } from '../components/Pressable';
@@ -102,7 +102,7 @@ export function HomeScreen({
 
       <SafeAreaView edges={['top']}>
         <View style={styles.header}>
-          <BearAvatar size={46} />
+          <EmblemaAvatar size={46} />
           <View style={styles.headerCopy}>
             <Text style={styles.eyebrow}>Conoxxo · Plaza Oaxaca</Text>
             <Text style={styles.title} numberOfLines={1}>

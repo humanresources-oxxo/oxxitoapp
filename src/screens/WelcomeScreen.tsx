@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bear } from '../components/Bear';
+import { Emblema } from '../components/Emblema';
 import { Icon } from '../components/Icon';
 import { OxButton } from '../components/OxButton';
 import { colors, gradients, radii, type, fontFamily } from '../theme/tokens';
@@ -57,7 +57,7 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
             <Icon name="clock" size={14} color={colors.oxRed} />
             <Text style={styles.chipText}>¿Cuándo es retardo?</Text>
           </View>
-          <Bear size={140} glow="rgba(255,255,255,.32)" />
+          <Emblema size={140} glow="rgba(255,255,255,.32)" />
           <View style={[styles.chip, styles.chipB]}>
             <Icon name="plane" size={14} color={colors.oxRed} />
             <Text style={styles.chipText}>Mis vacaciones</Text>

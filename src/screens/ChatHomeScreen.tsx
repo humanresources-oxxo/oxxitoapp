@@ -17,7 +17,7 @@ import { Fondo } from '../components/Fondo';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BearAvatar } from '../components/Bear';
+import { EmblemaAvatar } from '../components/Emblema';
 import { Icon } from '../components/Icon';
 import { Vidrio } from '../components/Vidrio';
 import {
@@ -230,7 +230,7 @@ export function ChatHomeScreen({
       <SafeAreaView edges={['top']} style={styles.safeTop}>
         <View style={styles.header}>
           <View style={styles.identity}>
-            <BearAvatar size={48} />
+            <EmblemaAvatar size={48} />
             <View>
               <Text style={styles.eyebrow}>Conoxxo Plaza Oaxaca</Text>
               <Text style={styles.title}>Asistente</Text>
@@ -332,7 +332,7 @@ function Bubble({
 
   return (
     <View style={styles.bubbleRow}>
-      <BearAvatar size={32} />
+      <EmblemaAvatar size={32} />
       <View style={[[styles.bubble, styles.assistantBubble], solida]}>
         {message.ia ? (
           <View style={styles.iaBadge}>
@@ -433,7 +433,7 @@ function TypingBubble({ pulse }: { pulse: Animated.Value }) {
   const opacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
   return (
     <View style={styles.bubbleRow}>
-      <BearAvatar size={32} />
+      <EmblemaAvatar size={32} />
       <View style={[styles.bubble, styles.typingBubble]}>
         <Animated.View style={[styles.dot, { opacity }]} />
         <Animated.View style={[styles.dot, { opacity }]} />

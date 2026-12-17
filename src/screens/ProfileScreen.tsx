@@ -5,7 +5,7 @@ import { Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from '
 import { Fondo } from '../components/Fondo';
 import { Pressable } from '../components/Pressable';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BearAvatar } from '../components/Bear';
+import { EmblemaAvatar } from '../components/Emblema';
 import { Encabezado } from '../components/Encabezado';
 import { Icon } from '../components/Icon';
 import { TextoLegal } from '../components/TextoLegal';
@@ -144,7 +144,7 @@ function ProfileBody({
           style={styles.profileCard}
         >
           <View style={styles.profileTop}>
-            <BearAvatar size={64} bg="rgba(255,255,255,.88)" />
+            <EmblemaAvatar size={64} bg="rgba(255,255,255,.88)" />
             <View style={styles.profileCopy}>
               <Text style={styles.profileName}>{session?.nombre || '—'}</Text>
               <Text style={styles.profileRole}>{session?.puesto || ''}</Text>
