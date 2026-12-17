@@ -49,6 +49,41 @@ export function veFicha(puesto?: string) {
   return puedeLevantarActas(puesto) || (!!p && !PUESTOS_TIENDA.some((t) => p.startsWith(t)));
 }
 
+// What each person sees. By default it comes from the puesto: the puestos
+// above get the whole bundle, Resumen goes by veFicha. A person with a list
+// of sections (accesos_especiales.secciones, migration 63) sees exactly
+// those, whatever the puesto; the server checks the same list.
+export type Accesos = {
+  actas: boolean;
+  estructura: boolean;
+  cuota: boolean;
+  cct: boolean;
+  dilos: boolean;
+  resumen: boolean;
+  // Vacaciones of the whole team (one's own are for everyone).
+  vacacionesEquipo: boolean;
+  soloSusTiendas: boolean;
+};
+export const SIN_ACCESOS: Accesos = { actas: false, estructura: false, cuota: false, cct: false, dilos: false, resumen: false, vacacionesEquipo: false, soloSusTiendas: false };
+
+export function accesosDe(puesto?: string, secciones?: string[] | null): Accesos {
+  if (Array.isArray(secciones)) {
+    const s = new Set(secciones);
+    return {
+      actas: s.has('actas'),
+      estructura: s.has('estructura'),
+      cuota: s.has('cuota'),
+      cct: s.has('cct'),
+      dilos: s.has('dilos'),
+      resumen: s.has('resumen'),
+      vacacionesEquipo: s.has('vacaciones'),
+      soloSusTiendas: soloSusTiendas(puesto),
+    };
+  }
+  const todo = puedeLevantarActas(puesto);
+  return { actas: todo, estructura: todo, cuota: todo, cct: todo, dilos: todo, resumen: veFicha(puesto), vacacionesEquipo: todo, soloSusTiendas: soloSusTiendas(puesto) };
+}
+
 let logo: Uint8Array | null = null;
 const logoActa = () => (logo ??= deBase64(ACTA_LOGO_BASE64));
 
