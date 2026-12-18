@@ -50,7 +50,7 @@ export function AltasScreen({ onBack, onCambio }: { onBack: () => void; onCambio
 
   const resolver = async (a: Alta, aprobar: boolean) => {
     const ok = aprobar
-      ? await confirmAlert('Aprobar cuenta', `¿Es ${a.nombre} (${a.numero}) quien se registró? Con tu aprobación ya puede entrar a Conoxxo.`, 'Aprobar')
+      ? await confirmAlert('Aprobar cuenta', `¿Es ${a.nombre} (${a.numero}) quien se registró? Con tu aprobación ya puede entrar a Conasim.`, 'Aprobar')
       : await confirmAlert('Rechazar cuenta', `Se borra el registro de ${a.nombre} (${a.numero}). Si fue un error, la persona puede volver a registrarse.`, 'Rechazar');
     if (!ok) return;
     setOcupado(a.numero);
@@ -124,7 +124,7 @@ export function AltasScreen({ onBack, onCambio }: { onBack: () => void; onCambio
             </View>
           ))}
 
-          {!altas.length ? <Text style={styles.nota}>Cuando alguien de tus tiendas se registre en Conoxxo, aparecerá aquí para que lo apruebes.</Text> : null}
+          {!altas.length ? <Text style={styles.nota}>Cuando alguien de tus tiendas se registre en Conasim, aparecerá aquí para que lo apruebes.</Text> : null}
         </ScrollView>
       )}
 

@@ -1,5 +1,5 @@
 // src/components/Emblema.tsx
-// The Conoxxo emblem (the round logo of the app icon), where the bear mascot
+// The Conasim emblem (the round logo of the app icon), where the bear mascot
 // used to be: Welcome, registration, Verify, Inicio, Chat and Perfil.
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';

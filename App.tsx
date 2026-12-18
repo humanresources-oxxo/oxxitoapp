@@ -71,11 +71,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       {/* On the web React Navigation names the browser tab after the screen
-          ("undefined" for screens without a title): always Conoxxo. */}
+          ("undefined" for screens without a title): always Conasim. */}
       {/* On a tablet or a computer the app stays a centered column. */}
       <View style={{ flex: 1, backgroundColor: oscuro ? '#0E0B0A' : '#F4F1EF', alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: anchoMaximo, backgroundColor: colors.bg, overflow: 'hidden' }}>
-          <NavigationContainer documentTitle={{ formatter: () => 'Conoxxo' }}>
+          <NavigationContainer documentTitle={{ formatter: () => 'Conasim' }}>
             <ErrorBoundary>
               {onboardingDone ? <DonePlaceholder onLogout={logout} /> : <OnboardingNavigator onFinished={finishOnboarding} />}
             </ErrorBoundary>

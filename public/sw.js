@@ -1,5 +1,5 @@
 // public/sw.js
-// Service worker of Conoxxo: ONLY shows the notification of a new aviso
+// Service worker of Conasim: ONLY shows the notification of a new aviso
 // (src/services/avisosPush.ts, worker/push.js) and opens the app when it is
 // tapped. It has no fetch handler on purpose: it never caches the app, so
 // every deploy reaches phones exactly as before.
@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
   }
   const titulo = typeof m.titulo === 'string' && m.titulo ? m.titulo : 'Nuevo aviso de RH';
   const opciones = {
-    body: typeof m.texto === 'string' && m.texto ? m.texto : 'Ábrelo en Conoxxo.',
+    body: typeof m.texto === 'string' && m.texto ? m.texto : 'Ábrelo en Conasim.',
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag: typeof m.etiqueta === 'string' ? m.etiqueta : 'aviso',

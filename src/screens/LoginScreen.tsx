@@ -82,7 +82,7 @@ export function LoginScreen({
           <View style={[styles.head, baja && bajo.head]}>
             {baja ? null : <Text style={styles.kicker}>Identificación</Text>}
             <Text style={[styles.title, baja && bajo.title]}>Inicia sesión</Text>
-            {sinSub ? null : <Text style={[styles.sub, baja && bajo.sub]}>Ingresa tu número de empleado para acceder a Conoxxo.</Text>}
+            {sinSub ? null : <Text style={[styles.sub, baja && bajo.sub]}>Ingresa tu número de empleado para acceder a Conasim.</Text>}
           </View>
 
           <View style={[styles.fields, baja && bajo.fields]}>

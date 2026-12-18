@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Conoxxo",
+    "name": "Conasim",
     "slug": "oxxito-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Conoxxo usa tus fotos solo cuando eliges una imagen para adjuntarla a un aviso.",
+          "photosPermission": "Conasim usa tus fotos solo cuando eliges una imagen para adjuntarla a un aviso.",
           "cameraPermission": false,
           "microphonePermission": false
         }

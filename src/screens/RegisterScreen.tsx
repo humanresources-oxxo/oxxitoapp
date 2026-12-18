@@ -227,7 +227,7 @@ export function RegisterScreen({
                 {verifiedName ? `Hola, ${verifiedName}. ` : ''}
                 {paso === 'fecha'
                   ? 'Para proteger tu cuenta, escribe tu fecha de nacimiento.'
-                  : 'Crea un PIN de 4 dígitos para entrar a Conoxxo.'}
+                  : 'Crea un PIN de 4 dígitos para entrar a Conasim.'}
               </Text>
             )}
           </View>
@@ -246,7 +246,7 @@ export function RegisterScreen({
                 <View style={{ paddingVertical: 6, paddingHorizontal: 2 }}>
                   <PinDots length={len} total={4} />
                 </View>
-                <OxHint>Usarás este PIN cada vez que ingreses a Conoxxo. Evita 1234, 0000 y similares.</OxHint>
+                <OxHint>Usarás este PIN cada vez que ingreses a Conasim. Evita 1234, 0000 y similares.</OxHint>
                 {error ? <OxHint>{error}</OxHint> : null}
               </View>
             )}

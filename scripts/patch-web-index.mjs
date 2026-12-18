@@ -1,6 +1,6 @@
 // scripts/patch-web-index.mjs
 // `expo export -p web` writes a bare dist/index.html (title "oxxito-app", no
-// manifest). This adds what the published site needs: the Conoxxo title, the
+// manifest). This adds what the published site needs: the Conasim title, the
 // theme color and the icon/manifest links under the web base path: /oxxitoapp on
 // GitHub Pages, the root on Cloudflare (EXPO_BASE_URL, as in app.config.js).
 // Usage: node scripts/patch-web-index.mjs [dist/index.html]
@@ -13,7 +13,7 @@ let html = readFileSync(file, 'utf8');
 if (!/<title>[^<]*<\/title>/.test(html) || !html.includes('</head>')) {
   throw new Error(`${file}: no <title> or </head> to patch`);
 }
-html = html.replace(/<title>[^<]*<\/title>/, '<title>Conoxxo</title>\n    <meta name="theme-color" content="#E30613" />');
+html = html.replace(/<title>[^<]*<\/title>/, '<title>Conasim</title>\n    <meta name="theme-color" content="#E30613" />');
 html = html.replace(
   '</head>',
   [

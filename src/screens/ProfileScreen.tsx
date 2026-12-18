@@ -182,7 +182,7 @@ function ProfileBody({
             onPress={onPrivacyNotice}
           />
           <View style={styles.divider} />
-          <ActionRow title="Términos de uso" desc="Reglas para usar Conoxxo" icon="book" onPress={onTerms} />
+          <ActionRow title="Términos de uso" desc="Reglas para usar Conasim" icon="book" onPress={onTerms} />
           <View style={styles.divider} />
           <ActionRow title="Ayuda y soporte" desc="Contacta al equipo interno" icon="help" onPress={onHelp} />
           {/* RH and Gerente de plaza only (services/sesion.ts). */}
