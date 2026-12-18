@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  eyebrow: { ...type.eyebrowSm, color: colors.oxRed, marginBottom: 3 },
+  eyebrow: { ...type.eyebrowSm, color: colors.ink3, marginBottom: 3 },
   title: { fontFamily: fontFamily.titulo, fontSize: 25, lineHeight: 29, color: colors.ink },
   segmento: {
     flexDirection: 'row',

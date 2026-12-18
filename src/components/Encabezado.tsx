@@ -79,7 +79,8 @@ const styles = StyleSheet.create({
   safe: { backgroundColor: 'rgba(255,255,255,.3)' },
   fila: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   copy: { flex: 1 },
-  eyebrow: { ...type.eyebrowSm, color: colors.oxRed, marginBottom: 2 },
+  // Neutral: red is kept for actions and alerts.
+  eyebrow: { ...type.eyebrowSm, color: colors.ink3, marginBottom: 2 },
   titulo: { fontFamily: fontFamily.titulo, fontSize: 25, lineHeight: 30, letterSpacing: -0.2, color: colors.ink },
   tituloEstrecho: { fontSize: 21, lineHeight: 26 },
   nota: { ...type.caption, color: colors.ink2, marginTop: 2 },
