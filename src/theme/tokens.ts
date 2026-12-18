@@ -64,8 +64,8 @@ export const gradients = {
   alertRed: { colors: ['#E0453B', '#FF6A4D'] as const, start: { x: 0.1, y: 0 }, end: { x: 0.85, y: 1 } },
   // Splash background: light, so the logo's red sign stands out.
   splash: {
-    // Lilac to peach, like the background of the Conasim emblem image.
-    colors: oscuro ? (['#1E1719', '#221816', '#2A1812'] as const) : (['#F1E8F0', '#F8EEEC', '#FDEBDD'] as const),
+    // Warm cream to soft sun yellow, like the rays of the Conasim emblem.
+    colors: oscuro ? (['#14161D', '#1A1820', '#261C12'] as const) : (['#FFFCF4', '#FFF5DC', '#FFE7C2'] as const),
     locations: [0, 0.5, 1] as const,
     start: { x: 0.35, y: 0 },
     end: { x: 0.65, y: 1 },

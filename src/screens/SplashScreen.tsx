@@ -1,5 +1,5 @@
 // src/screens/SplashScreen.tsx
-// App-open animation. The Conasim emblem drops in over a soft coral glow and
+// App-open animation. The Conasim emblem drops in over a warm sun glow and
 // keeps floating, a few glints twinkle around it, and the name comes up under
 // it; a thin bar at the bottom fills while the app gets ready. With "reduce motion" on, everything is shown in
 // place, without movement.
@@ -19,11 +19,12 @@ const FIN = 2820;
 const ANCHO_BARRA = 132;
 
 // Stars around the emblem: where, how big and when each one starts.
-const BRILLITO = oscuro ? '#FFFFFF' : '#F2806B';
+// In the emblem's colors: ray orange, arrow blue and sphere red.
+const [NARANJA, AZUL, ROJO] = oscuro ? ['#FFC24A', '#5BB8F2', '#FF7A5C'] : ['#F59E0B', '#1C8BD6', '#EF4130'];
 const ESTRELLAS = [
-  { top: 14, left: 30, size: 28, color: BRILLITO, delay: 650 },
-  { top: 116, right: 14, size: 20, color: BRILLITO, delay: 950 },
-  { top: 166, left: 36, size: 16, color: BRILLITO, delay: 1250 },
+  { top: 14, left: 30, size: 28, color: NARANJA, delay: 650 },
+  { top: 116, right: 14, size: 20, color: AZUL, delay: 950 },
+  { top: 166, left: 36, size: 16, color: ROJO, delay: 1250 },
 ];
 
 export function SplashScreen({ onDone }: { onDone: () => void }) {
@@ -117,7 +118,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
           <View style={styles.escena}>
             <Animated.Image
               source={BRILLO}
-              style={[styles.brillo, { opacity: Animated.multiply(v.halo, oscuro ? 0.75 : 0.62), transform: [{ scale: Animated.add(rango(v.halo, 0.6, 1), rango(v.flota, 0, 0.06)) }] }]}
+              style={[styles.brillo, { opacity: Animated.multiply(v.halo, oscuro ? 0.5 : 0.7), transform: [{ scale: Animated.add(rango(v.halo, 0.6, 1), rango(v.flota, 0, 0.06)) }] }]}
             />
 
             {ESTRELLAS.map(({ size, color, delay, ...pos }, i) => (
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
     width: ANCHO_BARRA,
     height: 5,
     borderRadius: radii.pill,
-    backgroundColor: oscuro ? 'rgba(255,255,255,.12)' : 'rgba(150,60,50,.14)',
+    backgroundColor: oscuro ? 'rgba(255,255,255,.12)' : 'rgba(190,110,20,.16)',
     overflow: 'hidden',
   },
   barraLlena: {
