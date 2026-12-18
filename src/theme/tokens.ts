@@ -95,8 +95,8 @@ export const fontFamily = {
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
-  // Rounded display face for titles, big numbers and the main button; body text stays in Plus Jakarta.
-  titulo: 'Fredoka_700Bold',
+  // Display face for titles, big numbers and the main button; body text stays in Plus Jakarta.
+  titulo: 'Outfit_700Bold',
   // The Conasim name on its own (Splash and Bienvenida).
   marca: 'Outfit_700Bold',
 };

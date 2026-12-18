@@ -38,7 +38,7 @@ a partir del design handoff (`design_handoff_oxxito_app`).
   (`Vidrio`, y `vidrio` / `sombraVidrio` en `tokens.ts`). Las tarjetas con texto largo, hojas y
   formularios siguen sólidos. `Fondo` es el fondo de cada pantalla (blanco), en un solo lugar. En Android nativo `expo-blur` no desenfoca sin `BlurTargetView`: ahí se ve el mismo
   blanco translúcido, sin desenfoque. Con "reducir transparencia" todo es sólido.
-- **Tipografía de títulos:** Fredoka en negrita (redonda) en títulos, números grandes y el botón principal
+- **Tipografía de títulos:** Outfit en negrita en títulos, números grandes y el botón principal
   (`fontFamily.titulo`); el texto de lectura sigue en Plus Jakarta Sans.
 - **Tokens** (`src/theme/tokens.ts`): las pantallas usan `fontFamily.*` y `colors.*` en vez de
   valores escritos a mano. Texto mínimo de 12 px y contraste AA para texto (`ink3`, `ok` y los

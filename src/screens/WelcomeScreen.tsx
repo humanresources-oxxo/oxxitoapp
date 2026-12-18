@@ -179,7 +179,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     maxWidth: 260,
   },
-  // The name in its own face (as on the Splash), the rest of the title in Fredoka.
   brand: {
     color: colors.oxRed,
     fontFamily: fontFamily.marca,
