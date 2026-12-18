@@ -249,6 +249,24 @@ const pestaña = async (page, nombre) => {
   await ctx.close();
 }
 
+// 4b. A conversation saved before the rename: the greeting shows the new
+// name and the rest of the conversation stays.
+{
+  const { ctx, page, errores } = await abrir({ puesto: null });
+  await page.evaluate(() => localStorage.setItem('oxxito:chatMessages', JSON.stringify([
+    { id: 'welcome', role: 'assistant', text: 'Hola, soy el asistente de Conoxxo. Pregúntame sobre el reglamento.' },
+    { id: 'u1', role: 'user', text: 'pregunta de antes' },
+  ])));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  await pestaña(page, 'Chat');
+  const t = await texto(page);
+  revisar('chat guardado: saludo con el nombre nuevo', t.includes('asistente de Conasim') && !t.includes('Conoxxo'));
+  revisar('chat guardado: conserva la conversación', t.includes('pregunta de antes'));
+  revisar('chat guardado sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
 // 5. Small phone (iPhone SE), normal text and text at 130%: the 0 key of the
 // login keypad is not covered by the Continuar button (most employee numbers
 // have a 0) and the title "Inicia sesión" is in sight.
