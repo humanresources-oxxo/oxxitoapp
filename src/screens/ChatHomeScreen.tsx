@@ -58,7 +58,8 @@ export function ChatHomeScreen({
     let activo = true;
     getJson<ChatMessage[] | null>(storageKeys.chatMessages, null).then((guardados) => {
       if (!activo) return;
-      if (guardados?.length) setMessages(guardados);
+      // The greeting is always today's (a saved one may still say Conoxxo).
+      if (guardados?.length) setMessages(guardados.map((m) => (m.id === 'welcome' ? initialChatMessages[0] : m)));
       setCargado(true);
     });
     return () => {
