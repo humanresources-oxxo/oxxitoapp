@@ -16,8 +16,8 @@ import { colors, fontFamily, radii } from '../theme/tokens';
 const TEXTOS: Partial<Record<EstadoPush, string>> = {
   apagado: 'Recibe un aviso en tu celular cada vez que RH publique algo nuevo.',
   activo: 'Te llegará una notificación con cada aviso nuevo de RH.',
-  bloqueado: 'Las notificaciones están bloqueadas para Conoxxo. Actívalas en los ajustes de tu navegador o de tu celular.',
-  instalar_iphone: 'En iPhone primero instala Conoxxo en tu pantalla de inicio (Safari → Compartir → Agregar a inicio) y ábrela desde el ícono.',
+  bloqueado: 'Las notificaciones están bloqueadas para Conasim. Actívalas en los ajustes de tu navegador o de tu celular.',
+  instalar_iphone: 'En iPhone primero instala Conasim en tu pantalla de inicio (Safari → Compartir → Agregar a inicio) y ábrela desde el ícono.',
 };
 
 export function AvisosEnCelular() {

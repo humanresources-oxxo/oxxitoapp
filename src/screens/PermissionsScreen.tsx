@@ -46,7 +46,7 @@ export function PermissionsScreen({
         <View style={styles.head}>
           <Text style={styles.kicker}>Casi listo</Text>
           <Text style={styles.title}>Permisos y términos</Text>
-          <Text style={styles.sub}>Un último paso para personalizar tu experiencia con Conoxxo.</Text>
+          <Text style={styles.sub}>Un último paso para personalizar tu experiencia con Conasim.</Text>
         </View>
 
         <View style={styles.fields}>

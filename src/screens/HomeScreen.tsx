@@ -99,7 +99,7 @@ export function HomeScreen({
         <View style={styles.header}>
           <EmblemaAvatar size={46} />
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>Conoxxo · Plaza Oaxaca</Text>
+            <Text style={styles.eyebrow}>Conasim · Plaza Oaxaca</Text>
             <Text style={styles.title} numberOfLines={1}>
               {firstName ? `Hola, ${firstName}` : 'Hola'}
             </Text>

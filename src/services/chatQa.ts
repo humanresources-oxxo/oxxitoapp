@@ -285,6 +285,6 @@ export const initialChatMessages: ChatMessage[] = [
   {
     id: 'welcome',
     role: 'assistant',
-    text: 'Hola, soy el asistente de Conoxxo. Pregúntame sobre el reglamento, permisos, vacaciones o asistencia.',
+    text: 'Hola, soy el asistente de Conasim. Pregúntame sobre el reglamento, permisos, vacaciones o asistencia.',
   },
 ];

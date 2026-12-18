@@ -173,7 +173,7 @@ export function ChatHomeScreen({
   const preguntarRH = (message: ChatMessage) => {
     const i = messages.findIndex((m) => m.id === message.id);
     const pregunta = [...messages.slice(0, i)].reverse().find((m) => m.role === 'user')?.text ?? '';
-    const texto = `Hola, tengo una duda del reglamento que el chat de Conoxxo no me resolvió${pregunta ? `: ${pregunta}` : '.'}`;
+    const texto = `Hola, tengo una duda del reglamento que el chat de Conasim no me resolvió${pregunta ? `: ${pregunta}` : '.'}`;
     Linking.openURL(`https://wa.me/${telefonoRH}?text=${encodeURIComponent(texto)}`).catch(() => {});
   };
 
@@ -232,7 +232,7 @@ export function ChatHomeScreen({
           <View style={styles.identity}>
             <EmblemaAvatar size={48} />
             <View>
-              <Text style={styles.eyebrow}>Conoxxo Plaza Oaxaca</Text>
+              <Text style={styles.eyebrow}>Conasim Plaza Oaxaca</Text>
               <Text style={styles.title}>Asistente</Text>
               <Text style={styles.subtitle}>{subtitle}</Text>
             </View>

@@ -11,7 +11,7 @@ const MAX_TITULO = 140;
 const MAX_TEXTO = 4000;
 const LIMITE_DIA = 30;
 
-const SISTEMA = `Eres editor de los avisos internos de Recursos Humanos de OXXO Plaza Oaxaca para los empleados de tienda (app Conoxxo).
+const SISTEMA = `Eres editor de los avisos internos de Recursos Humanos de OXXO Plaza Oaxaca para los empleados de tienda (app Conasim).
 Mejora el título y el texto que te dan:
 - Corrige ortografía, acentos, puntuación y mayúsculas.
 - Hazlo claro y directo, en un tono amable y respetuoso; frases cortas. Tutea si el original tutea; si usa "usted", consérvalo.

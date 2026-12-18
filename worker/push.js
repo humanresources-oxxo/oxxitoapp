@@ -202,7 +202,7 @@ export async function push(request, env, rpc, ruta) {
     if (!mios || mios.estado !== 'ok') return json({ ok: false, error: 'sesion_conoxxo' }, 401);
     const destinos = Array.isArray(mios.destinos) ? mios.destinos : [];
     if (!destinos.length) return json({ ok: false, error: 'sin_celulares' }, 404);
-    const mensaje = { titulo: 'Prueba de Conoxxo', texto: 'Así te llegarán los avisos nuevos de RH.', url: '/?ir=avisos', etiqueta: 'prueba' };
+    const mensaje = { titulo: 'Prueba de Conasim', texto: 'Así te llegarán los avisos nuevos de RH.', url: '/?ir=avisos', etiqueta: 'prueba' };
     const r = await enviarTodos(env, rpc, llave, destinos, mensaje, false);
     console.log(JSON.stringify({ push: 'probar', ...r }));
     return json({ ok: true, ...r });

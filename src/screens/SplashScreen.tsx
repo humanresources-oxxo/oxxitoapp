@@ -1,16 +1,14 @@
 // src/screens/SplashScreen.tsx
-// App-open animation. The Conoxxo emblem drops in on a soft halo and keeps
-// floating, a few stars twinkle around it, and the logo comes up with a thin
+// App-open animation. The Conasim emblem drops in on a soft halo and keeps
+// floating, a few stars twinkle around it, and the name comes up with a thin
 // bar that fills while the app gets ready. With "reduce motion" on, everything is shown in
 // place, without movement.
 import React, { useEffect, useRef } from 'react';
-import { View, Image, StyleSheet, Animated, Easing, AccessibilityInfo } from 'react-native';
+import { View, Image, Text, StyleSheet, Animated, Easing, AccessibilityInfo } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { EMBLEMA_IMG } from '../components/Emblema';
 import { Icon } from '../components/Icon';
 import { gradients, colors, fontFamily, radii } from '../theme/tokens';
-
-const LOGO = require('../../assets/images/conoxxo-logo.png');
 
 // Same total time as before, so opening the app is not slower.
 const SALIDA = 2300;
@@ -146,16 +144,16 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
                 transform: [{ translateY: Animated.add(rango(v.entra, 70, 0), rango(v.flota, 0, -7)) }, { scale: rango(v.entra, 0.4, 1) }],
               }}
             >
-              <Image source={EMBLEMA_IMG} style={styles.emblema} resizeMode="contain" accessibilityLabel="Conoxxo" />
+              <Image source={EMBLEMA_IMG} style={styles.emblema} resizeMode="contain" accessibilityLabel="Conasim" />
             </Animated.View>
 
           </View>
         </Animated.View>
 
         <Animated.View style={[styles.wordWrap, { opacity: v.logo, transform: [{ translateY: rango(v.logo, 20, 0) }, { scale: rango(v.logo, 0.92, 1) }] }]}>
-          <Image source={LOGO} style={styles.logo} resizeMode="contain" accessibilityLabel="Conoxxo" />
+          <Text style={styles.nombre} accessibilityRole="header">Conasim</Text>
           <Animated.Text style={[styles.tagline, { opacity: v.lema }]}>Tu asistente del reglamento</Animated.Text>
-          <Animated.View style={[styles.barra, { opacity: v.lema }]} accessibilityRole="progressbar" accessibilityLabel="Abriendo Conoxxo">
+          <Animated.View style={[styles.barra, { opacity: v.lema }]} accessibilityRole="progressbar" accessibilityLabel="Abriendo Conasim">
             <Animated.View style={[styles.barraLlena, { transform: [{ translateX: rango(v.barra, -ANCHO_BARRA, 0) }] }]} />
           </Animated.View>
         </Animated.View>
@@ -222,9 +220,12 @@ const styles = StyleSheet.create({
     bottom: '9%',
     alignItems: 'center',
   },
-  logo: {
-    width: 230,
-    height: 94, // conoxxo-logo.png is 750x306 (3x the largest size shown)
+  nombre: {
+    fontFamily: fontFamily.titulo,
+    fontSize: 54,
+    lineHeight: 62,
+    letterSpacing: 0.5,
+    color: colors.oxRed,
   },
   tagline: {
     fontFamily: fontFamily.bold,
