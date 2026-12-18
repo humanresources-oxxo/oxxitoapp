@@ -20,8 +20,9 @@ export function Emblema({ size = 180, glow = 'rgba(255,255,255,.55)' }: { size?:
 }
 
 /** Round avatar: top headers, chat bubbles, Verify and Perfil. */
+// The emblem is itself a round badge, so it fills the circle (no white ring).
 export function EmblemaAvatar({ size = 38, bg = colors.white }: { size?: number; bg?: string }) {
-  const lado = size * 0.82;
+  const lado = size;
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
       <Image source={EMBLEMA_IMG} style={{ width: lado, height: lado }} resizeMode="contain" accessibilityIgnoresInvertColors />
@@ -31,5 +32,5 @@ export function EmblemaAvatar({ size = 38, bg = colors.white }: { size?: number;
 
 const styles = StyleSheet.create({
   glow: { position: 'absolute', opacity: 0.9 },
-  avatar: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(36,26,23,.06)' },
+  avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });
