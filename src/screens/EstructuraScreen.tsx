@@ -19,7 +19,7 @@ import { Esqueleto } from '../components/Estado';
 import { Encabezado } from '../components/Encabezado';
 import { Icon } from '../components/Icon';
 import { usePinDeSesion } from '../components/PinDeSesion';
-import { Anillo, Barras, Desplegable, Leyenda } from '../components/Visual';
+import { Anillo, Barras, Desplegable, Leyenda, VerTodos } from '../components/Visual';
 import { getJson, storageKeys } from '../services/appStorage';
 import {
   buscarTiendas,
@@ -55,6 +55,9 @@ const plural = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 
 const titulo = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
 // soloMisTiendas: Asesores de Tienda only see their own stores.
+// Rows a long list shows before "Ver todas".
+const VISIBLES = 6;
+
 export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: () => void; soloMisTiendas?: boolean }) {
   const [sesion, setSesion] = useState<Sesion>(null);
   const [corte, setCorte] = useState<Corte | null>(null);
@@ -68,6 +71,8 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
   const [detalle, setDetalle] = useState<TiendaEstructura | null>(null);
   // "Equipo": the weekly plantilla. undefined = loading, null = not uploaded yet.
   const [vista, setVista] = useState<'vacantes' | 'equipo' | 'ingresos'>('vacantes');
+  // "Tiendas con vacantes" opens with the most vacant ones; "Ver todas" shows the rest.
+  const [verTodas, setVerTodas] = useState(false);
   const [plantilla, setPlantilla] = useState<Plantilla | null | undefined>(undefined);
 
   useEffect(() => {
@@ -279,8 +284,8 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
 
           {conHuecos.length ? (
             <Desplegable titulo="Tiendas con vacantes" icono="alert" inicial resumen={`${plural(conHuecos.length, 'tienda', 'tiendas')} · toca una para ver sus posiciones`}>
-              {conHuecos.map((x, i) => (
-                <Pressable accessibilityRole="button" key={x.cr || x.tienda} style={[styles.tiendaFila, i < conHuecos.length - 1 && styles.posLinea]} onPress={() => setDetalle(x)}>
+              {conHuecos.slice(0, verTodas ? undefined : VISIBLES).map((x, i, mostradas) => (
+                <Pressable accessibilityRole="button" key={x.cr || x.tienda} style={[styles.tiendaFila, i < mostradas.length - 1 && styles.posLinea]} onPress={() => setDetalle(x)}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.tiendaNombre} numberOfLines={1}>
                       {x.tienda}
@@ -294,6 +299,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
                   </View>
                 </Pressable>
               ))}
+              {verTodas ? null : <VerTodos total={conHuecos.length} visibles={VISIBLES} nombre="tiendas" onPress={() => setVerTodas(true)} />}
             </Desplegable>
           ) : null}
 

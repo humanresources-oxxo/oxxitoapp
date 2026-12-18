@@ -15,7 +15,7 @@ import { Icon } from '../components/Icon';
 import { PinUnaVez } from '../components/PinUnaVez';
 import { getJson, storageKeys } from '../services/appStorage';
 import { esSinSesion } from '../services/sesion';
-import { Anillo, Desplegable, Leyenda } from '../components/Visual';
+import { Desplegable, VerTodos } from '../components/Visual';
 import { accionDe, cargarDilos, CasoDilos, contarPor, DIA_AGENDAR_N1, DIAS_ALERTA_ESCALAR, diasParaSiguiente, Dilos, MATRIZ_DILOS, nivelDe, NivelDilos, porAgendar, porEscalar } from '../services/dilos';
 import { normalizarNombre } from '../services/gviz';
 import { colors, fondoTema, gradients, legible, radii, shadows, type, fontFamily } from '../theme/tokens';
@@ -56,6 +56,8 @@ const NIVEL_COLOR: Record<NivelDilos, { fuerte: string; tinte: string; texto: st
 // tinted header and rows.
 const ROJO_TABLA = legible(legible(colors.rojoTexto, fondoTema('#F7F1EC')), fondoTema('#FFF0EC'));
 
+const VISIBLES = 8;
+
 export function DilosScreen({ onBack }: { onBack: () => void }) {
   const [dilos, setDilos] = useState<Dilos | null>(null);
   const [error, setError] = useState(false);
@@ -68,6 +70,8 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
   const [numero, setNumero] = useState('');
   const [intento, setIntento] = useState(0);
   const [filtro, setFiltro] = useState<Filtro>('todos');
+  // The list opens with the most urgent folios; filters or "Ver todos" show the rest.
+  const [verTodos, setVerTodos] = useState(false);
   const [region, setRegion] = useState('');
   const [plaza, setPlaza] = useState('');
   const [texto, setTexto] = useState('');
@@ -115,6 +119,7 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
       return !n || normalizarNombre(`${c.caso} ${c.plaza} ${c.region}`).includes(n);
     });
   }, [casos, filtro, region, plaza, texto]);
+  const limitar = !verTodos && filtro === 'todos' && !region && !plaza && !texto;
 
   return (
     <View style={styles.screen}>
@@ -154,13 +159,12 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
               <Text style={styles.heroKicker}>Total de folios</Text>
               <Text style={styles.heroNumero}>{casos.length}</Text>
               <Text style={styles.heroBody}>
-                {promedio.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} días abiertos en promedio · el más antiguo, {casos[0].dias}
+                {promedio.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} días en promedio · el más antiguo, {casos[0].dias}
               </Text>
             </View>
             <Pressable accessibilityRole="button" style={styles.heroLado} onPress={() => setFiltro('agendar')} accessibilityLabel={`${agendar} folios por agendar sesión de Nivel 1`}>
               <Text style={styles.heroLadoNum}>{agendar}</Text>
-              <Text style={styles.heroLadoTxt}>por agendar sesión N1</Text>
-              <Text style={styles.heroLadoMini}>desde el día {DIA_AGENDAR_N1}</Text>
+              <Text style={styles.heroLadoTxt}>por agendar Nivel 1</Text>
             </Pressable>
           </LinearGradient>
 
@@ -213,24 +217,6 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
                 </Text>
               </Pressable>
             ))}
-          </View>
-
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Folios por nivel de semáforo</Text>
-            <View style={styles.anilloFila}>
-              <Anillo
-                segmentos={MATRIZ_DILOS.map((m) => ({ valor: cuenta[m.nivel], color: NIVEL_COLOR[m.nivel].fuerte }))}
-                centro={
-                  <View style={{ alignItems: 'center' }}>
-                    <Text style={styles.anilloNum}>{casos.length}</Text>
-                    <Text style={styles.anilloTxt}>folios</Text>
-                  </View>
-                }
-              />
-              <View style={{ flex: 1 }}>
-                <Leyenda items={MATRIZ_DILOS.map((m) => ({ etiqueta: m.nombre, valor: `${cuenta[m.nivel]} · ${pct(cuenta[m.nivel])}`, color: NIVEL_COLOR[m.nivel].fuerte }))} />
-              </View>
-            </View>
           </View>
 
           <TablaPlazas
@@ -306,13 +292,13 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
               />
             </View>
             {lista.length ? (
-              lista.map((c, i) => {
+              lista.slice(0, limitar ? VISIBLES : undefined).map((c, i, mostrados) => {
                 const n = nivelDe(c.dias);
                 const m = MATRIZ_DILOS.find((x) => x.nivel === n)!;
                 const faltan = diasParaSiguiente(c);
                 const siguiente = MATRIZ_DILOS[MATRIZ_DILOS.indexOf(m) + 1];
                 return (
-                  <View key={c.caso} style={[styles.caso, i < lista.length - 1 && styles.linea]}>
+                  <View key={c.caso} style={[styles.caso, i < mostrados.length - 1 && styles.linea]}>
                     <View style={[styles.casoBarra, { backgroundColor: NIVEL_COLOR[n].fuerte }]} />
                     <View style={{ flex: 1, gap: 3 }}>
                       <Text style={styles.casoNum}>{c.caso}</Text>
@@ -344,6 +330,7 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
             ) : (
               <Text style={styles.nota}>Ningún folio coincide con los filtros.</Text>
             )}
+            {limitar ? <VerTodos total={lista.length} visibles={VISIBLES} nombre="folios" onPress={() => setVerTodos(true)} /> : null}
           </Desplegable>
 
           <Text style={styles.nota}>Reporte DILOS que carga RH. El nivel sale de los días abiertos en el portal al corte; no incluye el nombre del facilitador.</Text>
@@ -558,9 +545,6 @@ const styles = StyleSheet.create({
   heroLado: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,.2)', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 12, width: 96 },
   heroLadoNum: { fontFamily: fontFamily.titulo, fontSize: 28, color: colors.white },
   heroLadoTxt: { fontFamily: fontFamily.bold, fontSize: 12, color: 'rgba(255,255,255,.9)', textAlign: 'center' },
-  anilloFila: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-  anilloNum: { fontFamily: fontFamily.titulo, fontSize: 26, color: colors.ink },
-  anilloTxt: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.ink3, marginTop: -2 },
   linea: { borderBottomWidth: 1, borderBottomColor: colors.line },
   casoBarra: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
   card: {
@@ -579,7 +563,6 @@ const styles = StyleSheet.create({
   kpiTitulo: { flex: 1, fontFamily: fontFamily.extrabold, fontSize: 12 },
   kpiValor: { fontFamily: fontFamily.titulo, fontSize: 30, lineHeight: 36, color: colors.ink, marginTop: 6 },
   kpiNota: { fontFamily: fontFamily.semibold, fontSize: 12, color: colors.ink2, marginTop: 1 },
-  heroLadoMini: { fontFamily: fontFamily.semibold, fontSize: 12, color: 'rgba(255,255,255,.8)', marginTop: 2, textAlign: 'center' },
   matriz: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: radii.md },
   matrizBarra: { width: 5, borderRadius: 3 },
   matrizCab: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
