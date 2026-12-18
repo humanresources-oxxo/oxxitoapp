@@ -1,14 +1,17 @@
 // src/screens/SplashScreen.tsx
-// App-open animation. The Conasim emblem drops in on a soft halo and keeps
-// floating, a few stars twinkle around it, and the name comes up with a thin
-// bar that fills while the app gets ready. With "reduce motion" on, everything is shown in
+// App-open animation. The Conasim emblem drops in over a soft coral glow and
+// keeps floating, a few glints twinkle around it, and the name comes up under
+// it; a thin bar at the bottom fills while the app gets ready. With "reduce motion" on, everything is shown in
 // place, without movement.
 import React, { useEffect, useRef } from 'react';
-import { View, Image, Text, StyleSheet, Animated, Easing, AccessibilityInfo } from 'react-native';
+import { View, Image, Text, StyleSheet, Animated, Easing, AccessibilityInfo, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { EMBLEMA_IMG } from '../components/Emblema';
 import { Icon } from '../components/Icon';
-import { gradients, colors, fontFamily, radii } from '../theme/tokens';
+import { gradients, colors, fontFamily, radii, oscuro } from '../theme/tokens';
+
+const BRILLO = require('../../assets/images/splash-brillo.png');
+const SOMBRA = require('../../assets/images/splash-sombra.png');
 
 // Same total time as before, so opening the app is not slower.
 const SALIDA = 2300;
@@ -16,11 +19,11 @@ const FIN = 2820;
 const ANCHO_BARRA = 132;
 
 // Stars around the emblem: where, how big and when each one starts.
+const BRILLITO = oscuro ? '#FFFFFF' : '#F2806B';
 const ESTRELLAS = [
-  { top: 34, left: 2, size: 26, color: colors.oxGold, delay: 650 },
-  { top: 132, right: -6, size: 19, color: colors.oxRed, delay: 900 },
-  { bottom: 62, left: -4, size: 18, color: colors.oxGold, delay: 1150 },
-  { bottom: 110, right: 6, size: 23, color: colors.oxGold, delay: 1350 },
+  { top: 14, left: 30, size: 28, color: BRILLITO, delay: 650 },
+  { top: 116, right: 14, size: 20, color: BRILLITO, delay: 950 },
+  { top: 166, left: 36, size: 16, color: BRILLITO, delay: 1250 },
 ];
 
 export function SplashScreen({ onDone }: { onDone: () => void }) {
@@ -110,17 +113,12 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
         end={gradients.splash.end}
         style={styles.fill}
       >
-        <View style={[styles.orb, styles.orbArriba]} />
-        <View style={[styles.orb, styles.orbAbajo]} />
-
         <Animated.View style={[styles.stage, { transform: [{ translateY: rango(v.sale, 0, -18) }] }]}>
-          <View style={styles.mascota}>
-            <Animated.View style={[styles.halo, { opacity: v.halo, transform: [{ scale: Animated.add(rango(v.halo, 0.6, 1), rango(v.flota, 0, 0.05)) }] }]}>
-              <View style={styles.haloDentro} />
-            </Animated.View>
-
-            {/* Its shadow on the floor shrinks a little when it floats up. */}
-            <Animated.View style={[styles.sombra, { opacity: rango(v.entra, 0, 1), transform: [{ scaleX: rango(v.flota, 1, 0.86) }] }]} />
+          <View style={styles.escena}>
+            <Animated.Image
+              source={BRILLO}
+              style={[styles.brillo, { opacity: Animated.multiply(v.halo, oscuro ? 0.75 : 0.62), transform: [{ scale: Animated.add(rango(v.halo, 0.6, 1), rango(v.flota, 0, 0.06)) }] }]}
+            />
 
             {ESTRELLAS.map(({ size, color, delay, ...pos }, i) => (
               <Animated.View
@@ -147,85 +145,80 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
               <Image source={EMBLEMA_IMG} style={styles.emblema} resizeMode="contain" accessibilityLabel="Conasim" />
             </Animated.View>
 
+            {/* Its soft shadow shrinks a little when it floats up. */}
+            <Animated.Image source={SOMBRA} style={[styles.sombra, { opacity: Animated.multiply(v.entra, oscuro ? 0.9 : 0.55), transform: [{ scaleX: rango(v.flota, 1, 0.84) }] }]} />
           </View>
+
+          <Animated.View style={[styles.marca, { opacity: v.logo, transform: [{ translateY: rango(v.logo, 20, 0) }, { scale: rango(v.logo, 0.92, 1) }] }]}>
+            <Text style={[styles.nombre, NOMBRE_WEB]} accessibilityRole="header">Conasim</Text>
+            <Animated.Text style={[styles.tagline, { opacity: v.lema }]}>Tu asistente del reglamento</Animated.Text>
+          </Animated.View>
         </Animated.View>
 
-        <Animated.View style={[styles.wordWrap, { opacity: v.logo, transform: [{ translateY: rango(v.logo, 20, 0) }, { scale: rango(v.logo, 0.92, 1) }] }]}>
-          <Text style={styles.nombre} accessibilityRole="header">Conasim</Text>
-          <Animated.Text style={[styles.tagline, { opacity: v.lema }]}>Tu asistente del reglamento</Animated.Text>
-          <Animated.View style={[styles.barra, { opacity: v.lema }]} accessibilityRole="progressbar" accessibilityLabel="Abriendo Conasim">
-            <Animated.View style={[styles.barraLlena, { transform: [{ translateX: rango(v.barra, -ANCHO_BARRA, 0) }] }]} />
-          </Animated.View>
+        <Animated.View style={[styles.barra, { opacity: v.lema }]} accessibilityRole="progressbar" accessibilityLabel="Abriendo Conasim">
+          <Animated.View style={[styles.barraLlena, { transform: [{ translateX: rango(v.barra, -ANCHO_BARRA, 0) }] }]} />
         </Animated.View>
       </LinearGradient>
     </Animated.View>
   );
 }
 
+// On the web the name takes the emblem's red gradient (clipped to the
+// letters); elsewhere it stays the plain logo red.
+const NOMBRE_WEB = (Platform.OS === 'web'
+  ? {
+      backgroundImage: oscuro ? 'linear-gradient(180deg, #FF6B5C, #F02A1F)' : 'linear-gradient(180deg, #F0483A, #C8000F)',
+      WebkitBackgroundClip: 'text',
+      backgroundClip: 'text',
+      color: 'transparent',
+    }
+  : {}) as object;
+
 const styles = StyleSheet.create({
   fill: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
   },
-  orb: {
-    position: 'absolute',
-    borderRadius: 999,
-    backgroundColor: colors.oxGold,
-    opacity: 0.14,
-  },
-  orbArriba: { width: 240, height: 240, top: -80, left: -80 },
-  orbAbajo: { width: 280, height: 280, bottom: -110, right: -100 },
+  // Emblem, name and line as one block, a little above the middle.
   stage: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: 150, // room for the logo block below
+    paddingBottom: 70,
   },
-  mascota: {
-    width: 240,
-    height: 300,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  halo: {
-    position: 'absolute',
-    top: 34,
-    width: 236,
-    height: 236,
-    borderRadius: 118,
-    backgroundColor: 'rgba(246,184,0,.16)',
+  escena: {
+    width: 280,
+    height: 250,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  haloDentro: { width: 176, height: 176, borderRadius: 88, backgroundColor: 'rgba(255,255,255,.7)' },
-  sombra: {
+  brillo: {
     position: 'absolute',
-    bottom: 48, // just under the emblem
-    width: 116,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: 'rgba(36,26,23,.09)',
+    top: -50,
+    left: -20,
+    width: 320,
+    height: 320,
   },
   estrella: { position: 'absolute' },
-  // Its bottom a little above the shadow, centered on the halo.
   emblema: {
-    width: 168,
-    height: 168,
-    marginBottom: 64,
+    width: 196,
+    height: 196,
   },
-  wordWrap: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: '9%',
+  sombra: {
+    width: 112,
+    height: 20,
+    marginTop: 8,
+  },
+  marca: {
     alignItems: 'center',
+    marginTop: 14,
   },
   nombre: {
-    fontFamily: fontFamily.titulo,
-    fontSize: 54,
-    lineHeight: 62,
-    letterSpacing: 0.5,
-    color: colors.oxRed,
+    fontFamily: fontFamily.marca,
+    fontSize: 60,
+    lineHeight: 70,
+    letterSpacing: -0.8,
+    color: oscuro ? '#FF5A4B' : colors.oxRed,
   },
   tagline: {
     fontFamily: fontFamily.bold,
@@ -233,15 +226,17 @@ const styles = StyleSheet.create({
     letterSpacing: 1.3,
     textTransform: 'uppercase',
     color: colors.ink2,
-    marginTop: 10,
+    marginTop: 8,
   },
   barra: {
+    position: 'absolute',
+    bottom: '9%',
+    alignSelf: 'center',
     width: ANCHO_BARRA,
     height: 5,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(36,26,23,.1)',
+    backgroundColor: oscuro ? 'rgba(255,255,255,.12)' : 'rgba(150,60,50,.14)',
     overflow: 'hidden',
-    marginTop: 16,
   },
   barraLlena: {
     width: ANCHO_BARRA,

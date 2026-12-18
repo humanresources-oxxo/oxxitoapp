@@ -64,10 +64,11 @@ export const gradients = {
   alertRed: { colors: ['#E0453B', '#FF6A4D'] as const, start: { x: 0.1, y: 0 }, end: { x: 0.85, y: 1 } },
   // Splash background: light, so the logo's red sign stands out.
   splash: {
-    colors: oscuro ? (['#15110F', '#1E1813', '#2A2014'] as const) : (['#FFFFFF', '#FFFAEC', '#FFF1CC'] as const),
-    locations: [0, 0.52, 1] as const,
-    start: { x: 0.05, y: 0 },
-    end: { x: 0.9, y: 1 },
+    // Lilac to peach, like the background of the Conasim emblem image.
+    colors: oscuro ? (['#1E1719', '#221816', '#2A1812'] as const) : (['#F1E8F0', '#F8EEEC', '#FDEBDD'] as const),
+    locations: [0, 0.5, 1] as const,
+    start: { x: 0.35, y: 0 },
+    end: { x: 0.65, y: 1 },
   },
 };
 
@@ -96,6 +97,8 @@ export const fontFamily = {
   extrabold: 'PlusJakartaSans_800ExtraBold',
   // Rounded display face for titles, big numbers and the main button; body text stays in Plus Jakarta.
   titulo: 'Fredoka_700Bold',
+  // The Conasim name on its own (Splash and Bienvenida).
+  marca: 'Outfit_700Bold',
 };
 
 export const type = {
