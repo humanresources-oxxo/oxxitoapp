@@ -5,12 +5,12 @@
 // who is not working in the store right now. Gender and age are shown as
 // totals, never next to a person's name. "Ingresos" lists who joined in the
 // last 7 days with their store, AT and phone.
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable } from '../components/Pressable';
-import { Anillo, Barras, Desplegable, Indicador, Leyenda } from '../components/Visual';
+import { Anillo, Barras, Desplegable, Indicador, Leyenda, VerTodos } from '../components/Visual';
 import {
   Colaborador,
   fechaIngreso,
@@ -186,6 +186,7 @@ export function EquipoResumen({
 }
 
 const DIAS_INGRESO = 7;
+const INGRESOS_VISIBLES = 10;
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaCorta = (iso: string) => {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -213,6 +214,8 @@ export function TelefonoBotones({ telefono, nombre }: { telefono: string; nombre
 /** Who joined in the last 7 days: name, store, AT and phone. */
 export function IngresosRecientes({ colaboradores, plantilla, misTiendas }: { colaboradores: Colaborador[]; plantilla: Plantilla; misTiendas: boolean }) {
   const lista = useMemo(() => ingresosRecientes(colaboradores, DIAS_INGRESO), [colaboradores]);
+  const [verTodos, setVerTodos] = useState(false);
+  const mostrados = verTodos ? lista : lista.slice(0, INGRESOS_VISIBLES);
   const semana = semanaTexto(plantilla.semana);
   return (
     <View style={styles.card}>
@@ -223,8 +226,8 @@ export function IngresosRecientes({ colaboradores, plantilla, misTiendas }: { co
         {semana ? ` · plantilla de la ${semana}` : ''}
       </Text>
       {lista.length ? (
-        lista.map((c, i) => (
-          <View key={c.numero} style={[styles.ingreso, i < lista.length - 1 && styles.linea]}>
+        mostrados.map((c, i) => (
+          <View key={c.numero} style={[styles.ingreso, i < mostrados.length - 1 && styles.linea]}>
             <View style={styles.ingresoArriba}>
               <Text style={[styles.renglonTitulo, { flex: 1 }]} numberOfLines={2}>
                 {c.nombre}
@@ -232,15 +235,14 @@ export function IngresosRecientes({ colaboradores, plantilla, misTiendas }: { co
               <Text style={styles.ingresoFecha}>{fechaCorta(fechaIngreso(c))}</Text>
             </View>
             <Text style={styles.renglonMeta} numberOfLines={1}>
-              {c.tienda || 'Sin tienda'}
-            </Text>
-            <Text style={styles.renglonMeta} numberOfLines={1}>
-              AT: {c.asesor || 'Sin asesor'}
+              {c.tienda || 'Sin tienda'} · AT {c.asesor || 'sin asesor'}
             </Text>
             {c.telefono ? <TelefonoBotones telefono={c.telefono} nombre={c.nombre} /> : <Text style={styles.sinTel}>Sin teléfono en la plantilla</Text>}
           </View>
         ))
-      ) : (
+      ) : null}
+      {lista.length && !verTodos ? <VerTodos total={lista.length} visibles={INGRESOS_VISIBLES} nombre="ingresos" onPress={() => setVerTodos(true)} /> : null}
+      {lista.length ? null : (
         <Text style={[styles.nota, { marginTop: 6 }]}>La lista sale de la plantilla que RH sube cada semana: quien entró después de la última carga aparece en la siguiente.</Text>
       )}
     </View>

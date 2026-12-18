@@ -413,7 +413,7 @@ for (const escala of [0, 1.3]) {
     await page.getByText('Ingresos', { exact: true }).first().click();
     await page.waitForTimeout(700);
     const t = await texto(page);
-    revisar('ingresos: quien entró hace 3 días', t.includes('Luis Gómez Ruiz') && t.includes('AT: Asesora Uno') && t.includes('951 444 5566'));
+    revisar('ingresos: quien entró hace 3 días', t.includes('Luis Gómez Ruiz') && t.includes('Centro OAX · AT Asesora Uno') && t.includes('951 444 5566'));
     revisar('ingresos: no quien entró hace 30 días', !t.includes('Rosa Díaz Cruz'));
     revisar('ingresos: sin desborde', (await ancho(page)) <= 391);
   }

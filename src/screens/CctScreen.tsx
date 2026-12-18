@@ -68,6 +68,7 @@ const SIN_FILTROS: Filtros = { negocio: '', cluster: '', sindicato: '', tipo: ''
 
 export function CctScreen({ onBack }: { onBack: () => void }) {
   const [cct, setCct] = useState<Cct | null>(null);
+  const [masIndicadores, setMasIndicadores] = useState(false);
   const [error, setError] = useState(false);
   // The Apps Script didn't accept the session key: confirm the PIN once.
   const [sinSesion, setSinSesion] = useState(false);
@@ -277,84 +278,6 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
             </View>
           </View>
 
-          <Grafica titulo="Sindicato">
-            <Anillo
-              segmentos={porSindicato.map(([, n], i) => ({ valor: n, color: SINDICATOS[Math.min(i, SINDICATOS.length - 1)] }))}
-              centro={<Text style={styles.anilloNum}>{filas.length}</Text>}
-            />
-            <View style={{ flex: 1 }}>
-              <Leyenda items={porSindicato.map(([s, n], i) => ({ etiqueta: s, valor: String(n), color: SINDICATOS[Math.min(i, SINDICATOS.length - 1)] }))} />
-            </View>
-          </Grafica>
-
-          <Grafica titulo="Estatus de revisiones">
-            <Anillo
-              segmentos={porEstatus.map(([e, n]) => ({ valor: n, color: ESTATUS[e] || colors.ink3 }))}
-              centro={<Text style={styles.anilloNum}>{filas.length}</Text>}
-            />
-            <View style={{ flex: 1 }}>
-              <Leyenda items={porEstatus.map(([e, n]) => ({ etiqueta: e, valor: `${n} · ${pct(filas.length ? n / filas.length : 0, 0)}`, color: ESTATUS[e] || colors.ink3 }))} />
-            </View>
-          </Grafica>
-
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Negociaciones por mes</Text>
-            {porMes.length ? (
-              <>
-                <View style={styles.leyendaFila}>
-                  {negocios.map((n) => (
-                    <View key={n} style={styles.leyendaItem}>
-                      <View style={[styles.leyendaPunto, { backgroundColor: colorNegocio(n) }]} />
-                      <Text style={styles.leyendaTxt}>{n}</Text>
-                    </View>
-                  ))}
-                </View>
-                <ColumnasApiladas datos={porMes} />
-              </>
-            ) : (
-              <Text style={styles.nota}>Sin fechas de revisión con estos filtros.</Text>
-            )}
-          </View>
-
-          <Grafica titulo="Estatus de consultas">
-            {consultas ? (
-              <>
-                <Anillo
-                  segmentos={porConsulta.map(([e, n]) => ({ valor: n, color: ESTATUS[e] || colors.ink3 }))}
-                  centro={<Text style={styles.anilloNum}>{consultas}</Text>}
-                />
-                <View style={{ flex: 1 }}>
-                  <Leyenda items={porConsulta.map(([e, n]) => ({ etiqueta: e, valor: `${n} · ${pct(n / consultas, 0)}`, color: ESTATUS[e] || colors.ink3 }))} />
-                </View>
-              </>
-            ) : (
-              <Text style={styles.nota}>Sin consultas con estos filtros.</Text>
-            )}
-          </Grafica>
-
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Avance de consultas</Text>
-            <View style={styles.fila}>
-              <Mini valor={pct(aprobacion, 0)} texto="Aprobación" />
-              <Mini valor={pct(participacion, 0)} texto="Participación" />
-            </View>
-            <View style={[styles.fila, { marginTop: 8 }]}>
-              {(['Realizada', 'Pendiente', 'Programada'] as const).map((k) => (
-                <Mini key={k} valor={String(nConsulta(k))} texto={k === 'Realizada' ? 'Realizadas' : k === 'Pendiente' ? 'Pendientes' : 'Programadas'} />
-              ))}
-            </View>
-          </View>
-
-          {compliance !== null ? (
-            <View style={[styles.card, styles.compliance]}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>Compliance</Text>
-                <Text style={styles.nota}>Cumplimiento promedio de los contratos</Text>
-              </View>
-              <Text style={styles.complianceNum}>{pct(compliance, 0)}</Text>
-            </View>
-          ) : null}
-
           {oax ? (
             <Desplegable
               titulo="Plaza Oaxaca"
@@ -373,6 +296,102 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
               <Fila etq="Aguinaldo / primas" valor={`${oax.aguinaldoDias ?? '—'} días / ${pct(oax.primaVacacional, 0)} y ${pct(oax.primaDominical, 0)}`} ultimo={!historial.length} />
               {historial.length ? <Fila etq="Historial" valor={historial.map((h) => `${h.anio} +${pct(h.pctSalario)}`).join(' · ')} ultimo /> : null}
             </Desplegable>
+          ) : null}
+
+          {/* The detail charts wait behind one row, so the section opens light. */}
+          <Pressable accessibilityRole="button" aria-expanded={masIndicadores} style={[styles.card, styles.mas]} onPress={() => setMasIndicadores((x) => !x)}>
+            <View style={styles.masIcono}>
+              <Icon name="chart" size={18} color={colors.oxRedDark} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.masTitulo}>{masIndicadores ? 'Menos indicadores' : 'Más indicadores'}</Text>
+              <Text style={styles.nota}>Sindicatos, estatus, negociaciones, consultas y compliance</Text>
+            </View>
+            <View style={{ transform: [{ rotate: masIndicadores ? '-90deg' : '90deg' }] }}>
+              <Icon name="chevR" size={18} color={colors.ink3} />
+            </View>
+          </Pressable>
+
+          {masIndicadores ? (
+            <>
+            <Grafica titulo="Sindicato">
+              <Anillo
+                segmentos={porSindicato.map(([, n], i) => ({ valor: n, color: SINDICATOS[Math.min(i, SINDICATOS.length - 1)] }))}
+                centro={<Text style={styles.anilloNum}>{filas.length}</Text>}
+              />
+              <View style={{ flex: 1 }}>
+                <Leyenda items={porSindicato.map(([s, n], i) => ({ etiqueta: s, valor: String(n), color: SINDICATOS[Math.min(i, SINDICATOS.length - 1)] }))} />
+              </View>
+            </Grafica>
+
+            <Grafica titulo="Estatus de revisiones">
+              <Anillo
+                segmentos={porEstatus.map(([e, n]) => ({ valor: n, color: ESTATUS[e] || colors.ink3 }))}
+                centro={<Text style={styles.anilloNum}>{filas.length}</Text>}
+              />
+              <View style={{ flex: 1 }}>
+                <Leyenda items={porEstatus.map(([e, n]) => ({ etiqueta: e, valor: `${n} · ${pct(filas.length ? n / filas.length : 0, 0)}`, color: ESTATUS[e] || colors.ink3 }))} />
+              </View>
+            </Grafica>
+
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Negociaciones por mes</Text>
+              {porMes.length ? (
+                <>
+                  <View style={styles.leyendaFila}>
+                    {negocios.map((n) => (
+                      <View key={n} style={styles.leyendaItem}>
+                        <View style={[styles.leyendaPunto, { backgroundColor: colorNegocio(n) }]} />
+                        <Text style={styles.leyendaTxt}>{n}</Text>
+                      </View>
+                    ))}
+                  </View>
+                  <ColumnasApiladas datos={porMes} />
+                </>
+              ) : (
+                <Text style={styles.nota}>Sin fechas de revisión con estos filtros.</Text>
+              )}
+            </View>
+
+            <Grafica titulo="Estatus de consultas">
+              {consultas ? (
+                <>
+                  <Anillo
+                    segmentos={porConsulta.map(([e, n]) => ({ valor: n, color: ESTATUS[e] || colors.ink3 }))}
+                    centro={<Text style={styles.anilloNum}>{consultas}</Text>}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Leyenda items={porConsulta.map(([e, n]) => ({ etiqueta: e, valor: `${n} · ${pct(n / consultas, 0)}`, color: ESTATUS[e] || colors.ink3 }))} />
+                  </View>
+                </>
+              ) : (
+                <Text style={styles.nota}>Sin consultas con estos filtros.</Text>
+              )}
+            </Grafica>
+
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Avance de consultas</Text>
+              <View style={styles.fila}>
+                <Mini valor={pct(aprobacion, 0)} texto="Aprobación" />
+                <Mini valor={pct(participacion, 0)} texto="Participación" />
+              </View>
+              <View style={[styles.fila, { marginTop: 8 }]}>
+                {(['Realizada', 'Pendiente', 'Programada'] as const).map((k) => (
+                  <Mini key={k} valor={String(nConsulta(k))} texto={k === 'Realizada' ? 'Realizadas' : k === 'Pendiente' ? 'Pendientes' : 'Programadas'} />
+                ))}
+              </View>
+            </View>
+
+            {compliance !== null ? (
+              <View style={[styles.card, styles.compliance]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.cardTitle}>Compliance</Text>
+                  <Text style={styles.nota}>Cumplimiento promedio de los contratos</Text>
+                </View>
+                <Text style={styles.complianceNum}>{pct(compliance, 0)}</Text>
+              </View>
+            ) : null}
+            </>
           ) : null}
 
           <Desplegable titulo="Plazas" icono="globe" resumen={`${filas.length} contratos · de mayor a menor aumento`}>
@@ -494,6 +513,9 @@ function Aviso({ titulo, texto, accion }: { titulo: string; texto: string; accio
 }
 
 const styles = StyleSheet.create({
+  mas: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  masIcono: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.field },
+  masTitulo: { fontFamily: fontFamily.bold, fontSize: 15.5, color: colors.ink },
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 12 },
   nota: { ...type.caption, color: colors.ink2 },

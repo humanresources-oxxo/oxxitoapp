@@ -278,6 +278,8 @@ export function Barras({
 }
 
 const styles = StyleSheet.create({
+  verTodos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, marginTop: 6, borderRadius: radii.pill, backgroundColor: colors.field },
+  verTodosTexto: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.rojoTexto },
   card: {
     borderRadius: radii.xl,
     backgroundColor: colors.white,
@@ -320,3 +322,21 @@ const styles = StyleSheet.create({
   verMasTexto: { fontFamily: fontFamily.extrabold, fontSize: 13, color: colors.oxRed },
 
 });
+
+/**
+ * "Ver los 28 folios": long lists open showing the first few rows, so a
+ * section does not land as a wall of rows; this button shows the rest.
+ */
+export function VerTodos({ total, visibles, nombre, onPress }: { total: number; visibles: number; nombre: string; onPress: () => void }) {
+  if (total <= visibles) return null;
+  return (
+    <Pressable accessibilityRole="button" style={styles.verTodos} onPress={onPress}>
+      <Text style={styles.verTodosTexto}>
+        Ver {total === 1 ? 'el' : 'los'} {total} {nombre}
+      </Text>
+      <View style={{ transform: [{ rotate: '90deg' }] }}>
+        <Icon name="chevR" size={16} color={colors.rojoTexto} />
+      </View>
+    </Pressable>
+  );
+}
