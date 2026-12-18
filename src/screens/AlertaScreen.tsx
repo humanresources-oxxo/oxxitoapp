@@ -16,7 +16,7 @@ import { enviarAlerta, MAX_DESCRIPCION_ALERTA, MAX_FOTOS_ALERTA, TIPOS_ALERTA } 
 import { getJson, storageKeys } from '../services/appStorage';
 import { ImagenNueva, prepararImagen } from '../services/notices';
 import { buscarTienda, cargarTiendas, sugerirTiendas, Tienda } from '../services/tiendas';
-import { colors, fontFamily, gradients, radii, shadows, type } from '../theme/tokens';
+import { colors, fontFamily, gradients, radii, shadows, type, oscuro } from '../theme/tokens';
 
 const PERRITO = require('../../assets/images/perrito-alerta.png');
 
@@ -188,7 +188,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
                     setError('');
                   }}
                 >
-                  <Image source={t.icono} style={styles.tipoIcono} accessibilityIgnoresInvertColors />
+                  <Image source={t.icono} style={[styles.tipoIcono, oscuro && styles.tipoIconoOscuro]} accessibilityIgnoresInvertColors />
                   <Text style={[styles.tipoTexto, activo && styles.tipoTextoActivo]}>{t.valor}</Text>
                   <View style={[styles.radio, activo && styles.radioActivo]}>{activo ? <Icon name="check" size={14} color={colors.white} strokeWidth={3} /> : null}</View>
                 </Pressable>
@@ -364,6 +364,8 @@ const styles = StyleSheet.create({
   tipo: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 8, paddingRight: 12, borderRadius: radii.lg, borderWidth: 1.5, borderColor: colors.line2, backgroundColor: colors.card },
   tipoActivo: { borderColor: colors.oxRed, backgroundColor: '#FFF1EE' },
   tipoIcono: { width: 48, height: 48, borderRadius: 12 },
+  // The drawings have a white square: dimmed a little in dark mode so they do not glare.
+  tipoIconoOscuro: { opacity: 0.78 },
   tipoTexto: { flex: 1, fontFamily: fontFamily.bold, fontSize: 14.5, lineHeight: 19, color: colors.ink },
   tipoTextoActivo: { color: colors.oxRedDark },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.line2, alignItems: 'center', justifyContent: 'center' },

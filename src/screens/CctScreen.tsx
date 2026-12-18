@@ -7,6 +7,7 @@
 // negociaciones por mes by business unit, avance de consultas and compliance.
 // Below, folded, Plaza Oaxaca's own contract and every plaza.
 // Data uploaded by RH from DashboardsOxxo's admin panel (services/cct.ts).
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -190,7 +191,7 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Contratos colectivos" eyebrow={`OXXO · todas las plazas${cargado ? ` · ${cargado}` : ''}`} onBack={onBack} />
+      <Encabezado titulo="Contratos colectivos" eyebrow={`Todas las plazas${cargado ? ` · ${cargado}` : ''}`} onBack={onBack} />
 
       {error ? (
         <View style={styles.content}>
@@ -203,7 +204,7 @@ export function CctScreen({ onBack }: { onBack: () => void }) {
           ) : sinSesion ? (
             <Aviso titulo="Confirma tu PIN" texto="Para ver esta información, confirma tu PIN una vez." accion={{ texto: 'Confirmar PIN', onPress: () => setPedirPin(true) }} />
           ) : (
-            <Aviso titulo="No se pudieron cargar los contratos" texto="Revisa tu conexión e intenta de nuevo." accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
+            <Aviso titulo="No se pudieron cargar los contratos" texto={textoFalla()} accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
           )}
         </View>
       ) : !cct ? (

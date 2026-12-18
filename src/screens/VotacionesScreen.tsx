@@ -5,6 +5,7 @@
 // shows live results). RH and Gerente de plaza also create, close and delete
 // them here. Actions go with the session key (services/sesion.ts); a session
 // from before the key existed asks for the PIN once. Data: services/votaciones.ts.
+import { textoFalla } from '../utils/sinConexion';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '../components/Pressable';
@@ -161,11 +162,11 @@ export function VotacionesScreen({ onBack, onCambio }: { onBack: () => void; onC
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Votaciones" eyebrow="Voto secreto" onBack={onBack} />
+      <Encabezado titulo="Votaciones" eyebrow="Plaza Oaxaca" onBack={onBack} />
 
       {error ? (
         <View style={styles.content}>
-          <Aviso titulo="No se pudieron cargar las votaciones" texto="Revisa tu conexión e intenta de nuevo." accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
+          <Aviso titulo="No se pudieron cargar las votaciones" texto={textoFalla()} accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
         </View>
       ) : !lista ? (
         <View style={{ padding: 16 }}>

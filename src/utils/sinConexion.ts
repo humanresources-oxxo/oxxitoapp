@@ -58,3 +58,11 @@ export function buscarFaq<F extends { pregunta: string; respuesta: string }>(lis
   }
   return puntos >= 3 ? mejor : null;
 }
+
+// Text for a section that could not load: "Revisa tu conexión" only when the
+// phone really is offline (or the request never got out); otherwise the
+// server is the one that failed, and the person should simply try again.
+export function textoFalla(e?: unknown): string {
+  const sinRed = e === undefined ? typeof navigator !== 'undefined' && (navigator as any).onLine === false : esFalloRed(e);
+  return sinRed ? 'Estás sin conexión. Revisa tu internet e intenta de nuevo.' : 'El servidor no respondió. Intenta de nuevo en un momento.';
+}

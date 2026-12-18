@@ -23,7 +23,7 @@ import {
   metaDeAviso,
 } from '../data/notices';
 import { avisosGuardados, cargarImagenAviso, deleteNotice, fetchNotices } from '../services/notices';
-import { cuando, esFalloRed } from '../utils/sinConexion';
+import { cuando, esFalloRed, textoFalla } from '../utils/sinConexion';
 import { leerLlave, olvidarLlave, puedePublicar } from '../services/sesion';
 import { confirmAlert, showAlert } from '../utils/alert';
 import { getJson, setJson, storageKeys } from '../services/appStorage';
@@ -160,7 +160,7 @@ export function NotificationsScreen() {
       <Fondo />
 
       <Encabezado titulo="Avisos" nota={unreadCount > 0 ? `${unreadCount} sin leer` : 'Todo está al día'}>
-        {unreadCount > 0 ? <BotonEncabezado icono="check" texto="Leídos" etiqueta="Marcar todos como leídos" onPress={markAllRead} /> : null}
+        {unreadCount > 0 ? <BotonEncabezado icono="check" texto="Marcar leídos" etiqueta="Marcar todos como leídos" onPress={markAllRead} /> : null}
       </Encabezado>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersWrap} contentContainerStyle={styles.filters}>
@@ -202,7 +202,7 @@ export function NotificationsScreen() {
           loading ? (
             <Esqueleto />
           ) : failed ? (
-            <EstadoVacio icono="alert" titulo="No pudimos cargar los avisos" texto="Revisa tu conexión e intenta de nuevo." accion={{ texto: 'Reintentar', onPress: () => { setLoading(true); refresh(); } }} />
+            <EstadoVacio icono="alert" titulo="No pudimos cargar los avisos" texto={textoFalla()} accion={{ texto: 'Reintentar', onPress: () => { setLoading(true); refresh(); } }} />
           ) : (
             <EstadoVacio titulo={filter === 'all' ? 'Aún no hay avisos' : 'Nada en este filtro'} texto={filter === 'all' ? 'Cuando RH publique un comunicado lo verás aquí.' : undefined} accion={filter === 'all' ? undefined : { texto: 'Ver todos', onPress: () => setFilter('all') }} />
           )

@@ -3,6 +3,8 @@
 // DashboardsOxxo's Cuota Sindical dashboard. Totals only (no names). The
 // month's amount, a tappable column per month, a ring by puesto and, folded,
 // by AT and by store. Asesores de Tienda only see their own stores.
+import { fechaDato } from '../utils/fechas';
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '../components/Pressable';
@@ -107,14 +109,14 @@ export function CuotaSindicalScreen({ onBack, soloMisTiendas = false }: { onBack
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Cuota sindical" eyebrow={`Plaza Oaxaca${cuota?.cargadoEl ? ` · ${cuota.cargadoEl}` : ''}`} onBack={onBack} />
+      <Encabezado titulo="Cuota sindical" eyebrow={`Plaza Oaxaca${cuota?.cargadoEl ? ` · ${fechaDato(cuota.cargadoEl)}` : ''}`} onBack={onBack} />
 
       {error ? (
         <View style={styles.content}>
           <Aviso
             {...pin.aviso(error, {
               titulo: 'No se pudo cargar la cuota sindical',
-              texto: 'Revisa tu conexión e intenta de nuevo.',
+              texto: textoFalla(),
               accion: { texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) },
             })}
           />

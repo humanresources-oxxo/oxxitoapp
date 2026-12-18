@@ -73,7 +73,7 @@ export function AltasScreen({ onBack, onCambio }: { onBack: () => void; onCambio
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Altas por aprobar" eyebrow="Cuentas nuevas" onBack={onBack} />
+      <Encabezado titulo="Altas por aprobar" eyebrow="Plaza Oaxaca" onBack={onBack} />
 
       {error ? (
         <View style={styles.content}>

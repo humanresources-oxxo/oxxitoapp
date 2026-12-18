@@ -38,7 +38,7 @@ export function ResumenScreen({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Resumen" eyebrow="Plaza Oaxaca · ficha" onBack={onBack}>
+      <Encabezado titulo="Resumen" eyebrow="Plaza Oaxaca" onBack={onBack}>
         <BotonEncabezado icono="refresh" etiqueta="Actualizar" onPress={() => setRecarga((n) => n + 1)} />
       </Encabezado>
 
