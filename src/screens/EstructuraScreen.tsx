@@ -5,7 +5,9 @@
 // and, folded, every store (search by store, CR or employee), plus an Excel
 // download of every position in view.
 // "Equipo" (EstructuraEquipo.tsx) adds who is on those teams, from the weekly
-// Plantilla con Demográficos: gender, age, seniority and birthdays.
+// Plantilla con Demográficos: gender, age, seniority and birthdays; "Ingresos"
+// who joined in the last 7 days. Each person's phone, when the plantilla has
+// it, shows next to them (store detail and Ingresos).
 // Only for the same puestos as Actas (see services/actas.ts).
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -31,8 +33,8 @@ import {
   totales,
 } from '../services/estructura';
 import { normalizarNombre } from '../services/gviz';
-import { antiguedadPorNombre, cargarPlantilla, Colaborador, delAlcance, Plantilla } from '../services/plantilla';
-import { EquipoDeTienda, EquipoResumen } from './EstructuraEquipo';
+import { antiguedadPorNombre, cargarPlantilla, Colaborador, delAlcance, Plantilla, telefonoPorNombre } from '../services/plantilla';
+import { EquipoDeTienda, EquipoResumen, IngresosRecientes, TelefonoBotones } from './EstructuraEquipo';
 import { showAlert } from '../utils/alert';
 import { compartirArchivo, MIME } from '../utils/compartir';
 import { colors, fondoTema, gradients, legible, radii, shadows, type, fontFamily } from '../theme/tokens';
@@ -65,7 +67,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
   const [conVacantes, setConVacantes] = useState(false);
   const [detalle, setDetalle] = useState<TiendaEstructura | null>(null);
   // "Equipo": the weekly plantilla. undefined = loading, null = not uploaded yet.
-  const [vista, setVista] = useState<'vacantes' | 'equipo'>('vacantes');
+  const [vista, setVista] = useState<'vacantes' | 'equipo' | 'ingresos'>('vacantes');
   const [plantilla, setPlantilla] = useState<Plantilla | null | undefined>(undefined);
 
   useEffect(() => {
@@ -195,14 +197,14 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
           ) : null}
 
           <View style={styles.vistas} accessibilityRole="tablist">
-            {([['vacantes', 'Vacantes'], ['equipo', 'Equipo']] as const).map(([k, etq]) => (
+            {([['vacantes', 'Vacantes'], ['equipo', 'Equipo'], ['ingresos', 'Ingresos']] as const).map(([k, etq]) => (
               <Pressable key={k} accessibilityRole="tab" aria-selected={vista === k} style={[styles.vistaBoton, vista === k && styles.vistaActiva]} onPress={() => setVista(k)}>
                 <Text style={[styles.vistaTexto, vista === k && styles.vistaTextoActivo]}>{etq}</Text>
               </Pressable>
             ))}
           </View>
 
-          {vista === 'equipo' ? (
+          {vista !== 'vacantes' ? (
             plantilla === undefined ? (
               <Esqueleto />
             ) : plantilla === null ? (
@@ -214,6 +216,8 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
                   <Text style={styles.avisoBotonTexto}>Reintentar</Text>
                 </Pressable>
               </View>
+            ) : vista === 'ingresos' ? (
+              <IngresosRecientes colaboradores={equipo} plantilla={plantilla} misTiendas={misTiendas} />
             ) : (
               <EquipoResumen colaboradores={equipo} plantilla={plantilla} misTiendas={misTiendas} onTienda={abrirTienda} />
             )
@@ -363,6 +367,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
 // equipo: the store's people in the weekly plantilla (empty if not uploaded).
 function DetalleTienda({ t, equipo }: { t: TiendaEstructura; equipo: Colaborador[] }) {
   const antiguedad = useMemo(() => antiguedadPorNombre(equipo), [equipo]);
+  const telefonos = useMemo(() => telefonoPorNombre(equipo), [equipo]);
   const vacantes = t.posiciones.filter((p) => !p.empleado);
   const ocupadas = t.posiciones.filter((p) => p.empleado);
   const total = t.posiciones.length;
@@ -420,6 +425,7 @@ function DetalleTienda({ t, equipo }: { t: TiendaEstructura; equipo: Colaborador
                   {titulo(p.puesto)}
                   {antiguedad.get(normalizarNombre(p.empleado)) ? ` · ${antiguedad.get(normalizarNombre(p.empleado))}` : ''}
                 </Text>
+                <TelefonoBotones telefono={telefonos.get(normalizarNombre(p.empleado)) || ''} nombre={p.empleado} />
               </View>
             </View>
           ))

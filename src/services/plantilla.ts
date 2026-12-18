@@ -4,10 +4,12 @@
 // panel): one row per active collaborator with gender, age, birthday month and
 // seniority date. Estructura shows it as "Equipo", next to the vacancies of
 // Dashboard 1. Plaza Oaxaca only.
-// The panel never publishes RFC, CURP, IMSS, phone, address, salary or the
-// birth date (only the age and the birthday MONTH: with the day, age + day
-// would give the full date, which is what the first PIN asks for), and the
-// Apps Script only serves the tab to puestos with permisos (v72).
+// The panel never publishes RFC, CURP, IMSS, address, salary or the birth
+// date (only the age and the birthday MONTH: with the day, age + day would
+// give the full date, which is what the first PIN asks for). Since Apps
+// Script v90 it publishes the phone (to reach the team from Estructura) and
+// the hire date (recent hires). The Apps Script only serves the tab to
+// puestos with permisos (v72).
 // If DashboardsOxxo renames the tab or its columns, update this file too.
 import { clave, esPlaza, leerCsv, letra, normalizarNombre, PLAZA } from './gviz';
 import { esSinSesion } from './sesion';
@@ -30,6 +32,8 @@ export type Colaborador = {
   sexo: 'F' | 'M' | '';
   edad: number | null;
   mesCumple: number | null; // 1-12
+  telefono: string; // 10 digits ('' if not published)
+  ingreso: string; // hire date, AAAA-MM-DD ('' if not published)
 };
 export type Plantilla = { semana: string; colaboradores: Colaborador[] };
 
@@ -47,6 +51,8 @@ const ALIAS = {
   edad: ['Edad'],
   mesCumple: ['Mes Cumple'],
   semana: ['Semana'],
+  telefono: ['Telefono'],
+  ingreso: ['Ingreso'],
 };
 type Col = keyof typeof ALIAS;
 
@@ -101,6 +107,8 @@ export function aColaboradores(filas: string[][]): Plantilla {
       sexo: s.startsWith('f') || s.startsWith('muj') ? 'F' : s.startsWith('m') || s.startsWith('hom') ? 'M' : '',
       edad: entero(v(r, 'edad'), 15, 100),
       mesCumple: entero(v(r, 'mesCumple'), 1, 12),
+      telefono: v(r, 'telefono').replace(/\D/g, '').slice(-10),
+      ingreso: fechaIso(v(r, 'ingreso')),
     });
   });
   return { semana, colaboradores };
@@ -273,3 +281,28 @@ export function antiguedadPorNombre(cols: Colaborador[], hoy = new Date()) {
   });
   return m;
 }
+
+// Phone of each person of a store by name, next to the position in Estructura
+// (same match as the seniority).
+export function telefonoPorNombre(cols: Colaborador[]) {
+  const m = new Map<string, string>();
+  cols.forEach((c) => {
+    if (c.telefono) m.set(normalizarNombre(c.nombre), c.telefono);
+  });
+  return m;
+}
+
+// Who joined in the last `dias` days (today included), newest first. The hire
+// date, or the seniority date when the plantilla was uploaded before v90.
+export const fechaIngreso = (c: Colaborador) => c.ingreso || c.desde;
+export function ingresosRecientes(cols: Colaborador[], dias = 7, hoy = new Date()) {
+  return cols
+    .filter((c) => {
+      const d = diasDesde(fechaIngreso(c), hoy);
+      return d !== null && d < dias;
+    })
+    .sort((a, b) => fechaIngreso(b).localeCompare(fechaIngreso(a)) || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+// "9511234567" -> "951 123 4567"
+export const telefonoTexto = (t: string) => (t.length === 10 ? `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}` : t);

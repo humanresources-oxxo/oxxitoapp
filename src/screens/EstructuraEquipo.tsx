@@ -3,19 +3,24 @@
 // stores, or the whole plaza), from the weekly Plantilla con Demográficos
 // (services/plantilla.ts): gender, age, seniority, birthdays of the month and
 // who is not working in the store right now. Gender and age are shown as
-// totals, never next to a person's name.
+// totals, never next to a person's name. "Ingresos" lists who joined in the
+// last 7 days with their store, AT and phone.
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Icon } from '../components/Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable } from '../components/Pressable';
 import { Anillo, Barras, Desplegable, Indicador, Leyenda } from '../components/Visual';
 import {
   Colaborador,
+  fechaIngreso,
+  ingresosRecientes,
   Plantilla,
   RANGOS_ANTIGUEDAD,
   RANGOS_EDAD,
   resumenEquipo,
   textoAntiguedad,
+  telefonoTexto,
   tiendasConEquipoNuevo,
 } from '../services/plantilla';
 import { colors, fondoTema, fontFamily, gradients, legible, radii, shadows, type } from '../theme/tokens';
@@ -180,6 +185,68 @@ export function EquipoResumen({
   );
 }
 
+const DIAS_INGRESO = 7;
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${+m[3]} ${MES_CORTO[+m[2] - 1]}` : '';
+};
+
+/** The phone as a button that calls, and a WhatsApp button next to it. */
+export function TelefonoBotones({ telefono, nombre }: { telefono: string; nombre: string }) {
+  if (!telefono) return null;
+  return (
+    <View style={styles.telFila}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Llamar a ${nombre}, ${telefonoTexto(telefono)}`} style={styles.telBoton} onPress={() => Linking.openURL(`tel:${telefono}`).catch(() => {})}>
+        <Icon name="phone" size={14} color={colors.rojoTexto} />
+        <Text style={styles.telTexto}>{telefonoTexto(telefono)}</Text>
+      </Pressable>
+      {telefono.length === 10 ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={`WhatsApp a ${nombre}`} style={styles.waBoton} onPress={() => Linking.openURL(`https://wa.me/52${telefono}`).catch(() => {})}>
+          <Icon name="whatsapp" size={15} color={colors.ok} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Who joined in the last 7 days: name, store, AT and phone. */
+export function IngresosRecientes({ colaboradores, plantilla, misTiendas }: { colaboradores: Colaborador[]; plantilla: Plantilla; misTiendas: boolean }) {
+  const lista = useMemo(() => ingresosRecientes(colaboradores, DIAS_INGRESO), [colaboradores]);
+  const semana = semanaTexto(plantilla.semana);
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Ingresaron en los últimos {DIAS_INGRESO} días</Text>
+      <Text style={styles.subtitulo}>
+        {lista.length ? plural(lista.length, 'colaborador', 'colaboradores') : 'Nadie'}
+        {misTiendas ? ' en tus tiendas' : ''}
+        {semana ? ` · plantilla de la ${semana}` : ''}
+      </Text>
+      {lista.length ? (
+        lista.map((c, i) => (
+          <View key={c.numero} style={[styles.ingreso, i < lista.length - 1 && styles.linea]}>
+            <View style={styles.ingresoArriba}>
+              <Text style={[styles.renglonTitulo, { flex: 1 }]} numberOfLines={2}>
+                {c.nombre}
+              </Text>
+              <Text style={styles.ingresoFecha}>{fechaCorta(fechaIngreso(c))}</Text>
+            </View>
+            <Text style={styles.renglonMeta} numberOfLines={1}>
+              {c.tienda || 'Sin tienda'}
+            </Text>
+            <Text style={styles.renglonMeta} numberOfLines={1}>
+              AT: {c.asesor || 'Sin asesor'}
+            </Text>
+            {c.telefono ? <TelefonoBotones telefono={c.telefono} nombre={c.nombre} /> : <Text style={styles.sinTel}>Sin teléfono en la plantilla</Text>}
+          </View>
+        ))
+      ) : (
+        <Text style={[styles.nota, { marginTop: 6 }]}>La lista sale de la plantilla que RH sube cada semana: quien entró después de la última carga aparece en la siguiente.</Text>
+      )}
+    </View>
+  );
+}
+
 // Card for a store's detail: team size, gender mix, average age and typical
 // seniority (totals only).
 export function EquipoDeTienda({ colaboradores }: { colaboradores: Colaborador[] }) {
@@ -233,4 +300,12 @@ const styles = StyleSheet.create({
   dato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 9 },
   datoEtq: { fontFamily: fontFamily.semibold, fontSize: 13.5, color: colors.ink2 },
   datoValor: { fontFamily: fontFamily.extrabold, fontSize: 14, color: colors.ink },
+  ingreso: { paddingVertical: 12, gap: 2 },
+  ingresoArriba: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  ingresoFecha: { fontFamily: fontFamily.bold, fontSize: 12, color: colors.ink3, marginTop: 2 },
+  sinTel: { fontFamily: fontFamily.semibold, fontSize: 12, color: colors.ink3, marginTop: 6 },
+  telFila: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  telBoton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: radii.pill, backgroundColor: fondoTema('#FFF0EC') },
+  telTexto: { fontFamily: fontFamily.extrabold, fontSize: 13.5, color: legible(colors.rojoTexto, fondoTema('#FFF0EC')) },
+  waBoton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: fondoTema('#E8F5EE') },
 });

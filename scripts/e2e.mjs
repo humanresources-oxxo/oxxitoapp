@@ -182,7 +182,7 @@ const pestaña = async (page, nombre) => {
 // 2b. Botón de alerta: the report screen, from Inicio to "Reporte enviado".
 // The Apps Script is answered here: nothing is mailed.
 {
-  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Centro OAX,50AAA,TABASCO,Plaza Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Plaza Oaxaca,,SI\n';
+  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Centro OAX,50AAA,TABASCO,Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Oaxaca,,SI\n';
   const { ctx, page, errores } = await abrir({ puesto: null, catalogo });
   const enviados = [];
   await ctx.route('https://script.google.com/**', (route) => {
@@ -347,7 +347,7 @@ for (const escala of [0, 1.3]) {
 // suffix, or the CR, becomes the catalog store; a store that is not there
 // stops the Word until one is picked from the list.
 {
-  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Deportivo OAX,501K9,TABASCO,Plaza Oaxaca,,SI\nAsesora Uno,Centro OAX,50AAA,TABASCO,Plaza Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Plaza Oaxaca,,SI\n';
+  const catalogo = 'ASESOR,TIENDA,CR TIENDA,Region,Plaza,Zona,ACTIVA\nAsesora Uno,Deportivo OAX,501K9,TABASCO,Oaxaca,,SI\nAsesora Uno,Centro OAX,50AAA,TABASCO,Oaxaca,,SI\nAsesor Dos,Centro VSA,50BBB,TABASCO,Oaxaca,,SI\n';
   const { ctx, page, errores } = await abrir({ puesto: 'PRACTICANTE', catalogo });
   await page.getByText('Actas y formatos').first().click();
   await page.waitForTimeout(900);
@@ -369,6 +369,55 @@ for (const escala of [0, 1.3]) {
   r = await escribir('Tienda inventada');
   revisar('actas: tienda fuera del catálogo se marca', r.t.includes('Esa tienda no está en la lista') && r.t.includes('tienda de la lista'));
   revisar('actas sin errores', !errores.length, errores.join(' | '));
+  await ctx.close();
+}
+
+// 9. Estructura with the Plantilla con Demográficos: the phone shows next to
+// each person in a store, and "Ingresos" lists who joined in the last 7 days
+// (name, store, AT, phone). The Apps Script is answered here.
+{
+  const dia = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const d1 = [
+    'Plaza,Unidad org,CR TIENDA,Asesor,ID posiciones,Descripcion de Posicion,Status ocupacion,Empleados,Fecha,Mes',
+    'Oaxaca,Centro OAX,50AAA,Asesora Uno,1,LIDER TIENDA,Ocupado,Ana Pérez López,,nov-26',
+    'Oaxaca,Centro OAX,50AAA,Asesora Uno,2,AYUDANTE TIENDA,Ocupado,Luis Gómez Ruiz,,nov-26',
+    'Oaxaca,Centro OAX,50AAA,Asesora Uno,3,AYUDANTE TIENDA,Vacante,,2026-11-02,nov-26',
+  ].join('\n');
+  const plantilla = [
+    'Region,Plaza,Asesor,CR de tienda,Tienda,Nº personal,Empleados,Puesto Homologado,HC Operativos,Fecha Antiguedad,Sexo,Edad,Mes Cumple,Semana,Telefono,Ingreso',
+    `TABASCO,Oaxaca,Asesora Uno,50AAA,Centro OAX,101,Ana Pérez López,Lider,Dentro de Tienda,2020-01-10,F,30,3,SEM 50,9511112233,2020-01-10`,
+    `TABASCO,Oaxaca,Asesora Uno,50AAA,Centro OAX,102,Luis Gómez Ruiz,Ayudante Tienda,Dentro de Tienda,${dia(3)},M,20,5,SEM 50,9514445566,${dia(3)}`,
+    `TABASCO,Oaxaca,Asesor Dos,50BBB,Centro VSA,103,Rosa Díaz Cruz,Ayudante Tienda,Dentro de Tienda,${dia(30)},F,22,7,SEM 50,9517778899,${dia(30)}`,
+  ].join('\n');
+  const { ctx, page, errores } = await abrir({ puesto: 'RECEPCIONISTA', secciones: ['estructura'] });
+  await ctx.route('https://script.google.com/**', (route) => {
+    const { action, hoja } = JSON.parse(route.request().postData() || '{}');
+    if (action !== 'leerDatos') return route.fallback();
+    const csv = { Dashboard_1_Diario: d1, Plantilla_Demograficos: plantilla }[hoja];
+    return route.fulfill({ json: csv ? { ok: true, csv } : { ok: false, error: 'hoja no encontrada' } });
+  });
+  await page.getByText('Estructura', { exact: true }).first().click();
+  const abierta = await page.getByText('Centro OAX').first().waitFor({ timeout: 10000 }).then(() => true, () => false);
+  revisar('estructura: abre con la tienda', abierta);
+  if (abierta) {
+    await page.getByText('Centro OAX').first().click();
+    await page.waitForTimeout(700);
+    await page.getByRole('button', { name: 'Ocupadas', exact: true }).last().click();
+    await page.waitForTimeout(400);
+    revisar('estructura: teléfono en el detalle de la tienda', (await page.getByRole('link', { name: /Llamar a Ana Pérez López, 951 111 2233/ }).count()) > 0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    const cerrar = page.getByRole('button', { name: /Cerrar/ });
+    if (await cerrar.count()) await cerrar.first().click().catch(() => {});
+    await page.waitForTimeout(400);
+    await page.getByText('Ingresos', { exact: true }).first().click();
+    await page.waitForTimeout(700);
+    const t = await texto(page);
+    revisar('ingresos: quien entró hace 3 días', t.includes('Luis Gómez Ruiz') && t.includes('AT: Asesora Uno') && t.includes('951 444 5566'));
+    revisar('ingresos: no quien entró hace 30 días', !t.includes('Rosa Díaz Cruz'));
+    revisar('ingresos: sin desborde', (await ancho(page)) <= 391);
+  }
+  revisar('estructura con plantilla sin errores', !errores.length, errores.join(' | '));
   await ctx.close();
 }
 
