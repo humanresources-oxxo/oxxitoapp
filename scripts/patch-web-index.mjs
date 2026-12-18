@@ -14,12 +14,16 @@ if (!/<title>[^<]*<\/title>/.test(html) || !html.includes('</head>')) {
   throw new Error(`${file}: no <title> or </head> to patch`);
 }
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Conasim</title>\n    <meta name="theme-color" content="#E30613" />');
+// ICONOS_V changes whenever the logo changes: browsers keep a tab icon cached
+// for weeks under the same URL, so a new name makes them fetch the new logo.
+const ICONOS_V = 'logo2';
+html = html.replace(/<link rel="icon" href="([^"]*favicon\.ico)" \/>/, `<link rel="icon" href="$1?v=${ICONOS_V}" />`);
 html = html.replace(
   '</head>',
   [
-    `  <link rel="icon" href="${BASE}/favicon-emblema.png" />`,
-    `  <link rel="manifest" href="${BASE}/manifest.json" />`,
-    `  <link rel="apple-touch-icon" href="${BASE}/apple-touch-icon.png" />`,
+    `  <link rel="icon" href="${BASE}/favicon-emblema.png?v=${ICONOS_V}" />`,
+    `  <link rel="manifest" href="${BASE}/manifest.json?v=${ICONOS_V}" />`,
+    `  <link rel="apple-touch-icon" href="${BASE}/apple-touch-icon.png?v=${ICONOS_V}" />`,
     // iPhone Safari zooms the page in when a field with text under 16px gets
     // focus, and does not zoom back out. Touch screens get 16px fields; pinch
     // zoom stays available (no maximum-scale in the viewport).
