@@ -54,7 +54,7 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
             <Icon name="clock" size={14} color={colors.oxRed} />
             <Text style={styles.chipText}>¿Cuándo es retardo?</Text>
           </View>
-          <Emblema size={140} glow="rgba(255,255,255,.32)" />
+          <Emblema size={140} glow="rgba(255,255,255,.94)" />
           <View style={[styles.chip, styles.chipB]}>
             <Icon name="plane" size={14} color={colors.oxRed} />
             <Text style={styles.chipText}>Mis vacaciones</Text>
