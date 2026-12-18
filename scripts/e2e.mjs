@@ -203,11 +203,17 @@ const pestaña = async (page, nombre) => {
     await page.getByText('Centro OAX', { exact: true }).click();
     await page.getByLabel('Descripción').fill('Prueba de reporte');
     await page.getByText('Enviar reporte', { exact: true }).click();
+    revisar('alerta: pide el nombre', (await page.getByText('Escribe tu nombre.').count()) > 0 && !enviados.length);
+    await page.getByText('Poner mi nombre', { exact: true }).click();
+    await page.getByText('Enviar reporte', { exact: true }).click();
+    revisar('alerta: pide el teléfono', (await page.getByText('Escribe tu teléfono a 10 dígitos.').count()) > 0 && !enviados.length);
+    await page.getByLabel('Teléfono').fill('951 123 4567');
+    await page.getByText('Enviar reporte', { exact: true }).click();
     const listo = await page.getByText('Reporte enviado').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
     revisar('alerta: se envía', listo && enviados.length === 1);
     const e = enviados[0] || {};
     revisar('alerta: datos del reporte', e.action === 'enviarAlerta' && e.tipo === 'Incapacidad' && e.tienda === 'Centro OAX' && e.cr === '50AAA' && e.descripcion === 'Prueba de reporte', JSON.stringify(e));
-    revisar('alerta: anónimo si no pone su nombre', e.nombre === '' && !('llave' in e) && !JSON.stringify(e).includes('5843652'), JSON.stringify(e));
+    revisar('alerta: nombre y teléfono, sin llave ni número de empleado', e.nombre === 'Prueba' && e.telefono === '951 123 4567' && !('llave' in e) && !JSON.stringify(e).includes('5843652'), JSON.stringify(e));
   }
   revisar('alerta sin errores', !errores.length, errores.join(' | '));
   await ctx.close();

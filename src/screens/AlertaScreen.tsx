@@ -98,6 +98,8 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
     if (!tipo) return setError('Elige qué quieres reportar.');
     if (!tienda.trim()) return setError('Escribe tu tienda y elígela de la lista.');
     if (!elegida && !sinCatalogo) return setError('Elige tu tienda de la lista (búscala por nombre o por CR).');
+    if (!nombre.trim()) return setError('Escribe tu nombre.');
+    if (telefono.replace(/\D/g, '').length < 10) return setError('Escribe tu teléfono a 10 dígitos.');
     setError('');
     setEnviando(true);
     try {
@@ -154,7 +156,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
           <LinearGradient colors={['#B5101D', '#6E0B15', '#2A0709']} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 1 }} style={styles.introFondo} />
           <View style={styles.introCopy}>
             <Text style={styles.introTitulo}>¿Necesitas ayuda?</Text>
-            <Text style={styles.introTexto}>Llega directo a Recursos Humanos. Tu nombre es opcional.</Text>
+            <Text style={styles.introTexto}>Llega directo a Recursos Humanos y te damos seguimiento.</Text>
           </View>
           <Image source={PERRITO} style={styles.introPerrito} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
@@ -263,7 +265,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
         </View>
 
         <View style={styles.card}>
-          <Paso n={4} titulo="Tus datos" opcional />
+          <Paso n={4} titulo="Tus datos" />
           <Text style={styles.label}>Nombre</Text>
           <View style={styles.inputWrap}>
             <TextInput
@@ -271,7 +273,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
               value={nombre}
               onChangeText={setNombre}
               accessibilityLabel="Nombre"
-              placeholder="Quién reporta"
+              placeholder="Tu nombre completo"
               placeholderTextColor={colors.placeholder}
               autoCapitalize="words"
               autoCorrect={false}
@@ -299,7 +301,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
               maxLength={20}
             />
           </View>
-          <Text style={styles.ayuda}>Si prefieres no dar tu nombre, déjalo en blanco. Sin un teléfono, Recursos Humanos no podrá darte seguimiento directo.</Text>
+          <Text style={styles.ayuda}>Recursos Humanos te llamará a este número para darte seguimiento.</Text>
         </View>
 
         {error ? (

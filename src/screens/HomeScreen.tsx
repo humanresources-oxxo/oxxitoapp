@@ -175,7 +175,7 @@ export function HomeScreen({
           <View style={[styles.alertaCopy, (estrecho || apilar) && styles.alertaCopyCompacta]}>
             <Text style={styles.alertaEyebrow}>BOTÓN DE ALERTA</Text>
             <Text style={styles.alertaTitle}>¿Necesitas ayuda?</Text>
-            <Text style={styles.alertaDesc}>Repórtalo directo a RH. Tu nombre es opcional.</Text>
+            <Text style={styles.alertaDesc}>Repórtalo directo a RH y te damos seguimiento.</Text>
           </View>
           <Image source={PERRITO_ALERTA} style={[styles.alertaPerrito, (estrecho || apilar) && styles.alertaPerritoCompacto]} resizeMode="contain" accessibilityIgnoresInvertColors />
         </Pressable>
