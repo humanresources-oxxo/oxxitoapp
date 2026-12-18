@@ -17,7 +17,7 @@ html = html.replace(/<title>[^<]*<\/title>/, '<title>Conasim</title>\n    <meta 
 html = html.replace(
   '</head>',
   [
-    `  <link rel="icon" href="${BASE}/icon-192.png" />`,
+    `  <link rel="icon" href="${BASE}/favicon-emblema.png" />`,
     `  <link rel="manifest" href="${BASE}/manifest.json" />`,
     `  <link rel="apple-touch-icon" href="${BASE}/apple-touch-icon.png" />`,
     // iPhone Safari zooms the page in when a field with text under 16px gets
