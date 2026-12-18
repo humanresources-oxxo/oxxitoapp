@@ -4,6 +4,8 @@
 // plaza (folios, average and oldest days, and folios per level, like the
 // dashboards' "Vacantes por Asesor") and the list of cases.
 // No names: the facilitator never reaches the app (services/dilos.ts).
+import { fechaDato } from '../utils/fechas';
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '../components/Pressable';
@@ -126,7 +128,7 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
       <Fondo />
       <Encabezado
         titulo="Folios DILOS"
-        eyebrow={`Línea Ética · ZCS${dilos?.corte ? ` · corte ${fecha(dilos.corte)}` : dilos?.cargadoEl ? ` · cargado ${fecha(dilos.cargadoEl)}` : ''}`}
+        eyebrow={`Zona Centro Sur${dilos?.corte ? ` · corte ${fechaDato(dilos.corte)}` : dilos?.cargadoEl ? ` · ${fechaDato(dilos.cargadoEl)}` : ''}`}
         onBack={onBack}
       />
 
@@ -141,7 +143,7 @@ export function DilosScreen({ onBack }: { onBack: () => void }) {
           ) : sinSesion ? (
             <Aviso titulo="Confirma tu PIN" texto="Para ver esta información, confirma tu PIN una vez." accion={{ texto: 'Confirmar PIN', onPress: () => setPedirPin(true) }} />
           ) : (
-            <Aviso titulo="No se pudieron cargar los folios" texto="Revisa tu conexión e intenta de nuevo." accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
+            <Aviso titulo="No se pudieron cargar los folios" texto={textoFalla()} accion={{ texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) }} />
           )}
         </View>
       ) : !dilos ? (

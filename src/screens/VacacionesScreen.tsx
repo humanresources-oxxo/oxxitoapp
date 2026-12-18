@@ -7,6 +7,8 @@
 // al día filter the rest), Vencidos y por vencer, Foco y responsables and
 // Exploración detallada. An AT only sees their own stores.
 // Plaza Oaxaca only (see services/gviz.ts).
+import { fechaDato } from '../utils/fechas';
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Fondo } from '../components/Fondo';
@@ -89,7 +91,7 @@ export function VacacionesScreen({
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Vacaciones" eyebrow={`Plaza Oaxaca${actualizado ? ` · ${actualizado}` : ''}`} onBack={onBack} />
+      <Encabezado titulo="Vacaciones" eyebrow={`Plaza Oaxaca${actualizado ? ` · ${fechaDato(actualizado)}` : ''}`} onBack={onBack} />
         {conEquipo ? (
           <View style={styles.segmento} accessibilityRole="tablist">
             {(['mias', 'equipo'] as Vista[]).map((v) => (
@@ -113,7 +115,7 @@ export function VacacionesScreen({
               icono="alert"
               {...pin.aviso(errorMia, {
                 titulo: 'No se pudo cargar tu saldo',
-                texto: 'Revisa tu conexión e intenta de nuevo.',
+                texto: textoFalla(),
                 accion: { texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) },
               })}
             />
@@ -418,7 +420,7 @@ function Equipo({ sesion, soloMisTiendas }: { sesion: Sesion; soloMisTiendas: bo
             icono="alert"
             {...pin.aviso(error, {
               titulo: 'No se pudo cargar el equipo',
-              texto: 'Revisa tu conexión e intenta de nuevo.',
+              texto: textoFalla(),
               accion: { texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) },
             })}
           />

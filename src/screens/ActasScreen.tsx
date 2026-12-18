@@ -471,8 +471,8 @@ export function ActasScreen({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Actas y formatos" eyebrow="Relaciones laborales" onBack={onBack}>
-        <BotonEncabezado icono="eye" etiqueta="Vista previa" onPress={() => setVista(true)} />
+      <Encabezado titulo="Actas y formatos" eyebrow="Plaza Oaxaca" onBack={onBack}>
+        <BotonEncabezado icono="eye" texto="Ver" etiqueta="Vista previa del documento" onPress={() => setVista(true)} />
       </Encabezado>
 
       <View style={styles.pasos}>

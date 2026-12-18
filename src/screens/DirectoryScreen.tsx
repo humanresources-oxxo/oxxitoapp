@@ -1,5 +1,6 @@
 // src/screens/DirectoryScreen.tsx
 // Internal contact directory with search and a lightweight call sheet.
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, Linking, Modal, StyleSheet, Text, TextInput, View, RefreshControl, ScrollView } from 'react-native';
 import { Pressable } from '../components/Pressable';
@@ -133,7 +134,7 @@ export function DirectoryScreen() {
           loading ? (
             <Esqueleto />
           ) : failed ? (
-            <EstadoVacio icono="alert" titulo="No pudimos cargar el directorio" texto="Revisa tu conexión e intenta de nuevo." accion={{ texto: 'Reintentar', onPress: refresh }} />
+            <EstadoVacio icono="alert" titulo="No pudimos cargar el directorio" texto={textoFalla()} accion={{ texto: 'Reintentar', onPress: refresh }} />
           ) : (
             <EstadoVacio
               icono="search"

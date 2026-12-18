@@ -9,6 +9,8 @@
 // who joined in the last 7 days. Each person's phone, when the plantilla has
 // it, shows next to them (store detail and Ingresos).
 // Only for the same puestos as Actas (see services/actas.ts).
+import { fechaDato } from '../utils/fechas';
+import { textoFalla } from '../utils/sinConexion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Fondo } from '../components/Fondo';
@@ -156,7 +158,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
   return (
     <View style={styles.screen}>
       <Fondo />
-      <Encabezado titulo="Estructura" eyebrow={`Plaza Oaxaca${actualizado ? ` · ${actualizado}` : ''}`} onBack={onBack} />
+      <Encabezado titulo="Estructura" eyebrow={`Plaza Oaxaca${actualizado ? ` · ${fechaDato(actualizado)}` : ''}`} onBack={onBack} />
 
       {error ? (
         <View style={styles.content}>
@@ -165,7 +167,7 @@ export function EstructuraScreen({ onBack, soloMisTiendas = false }: { onBack: (
             {(() => {
               const a = pin.aviso(error, {
                 titulo: 'No se pudo cargar la estructura',
-                texto: 'Revisa tu conexión e intenta de nuevo.',
+                texto: textoFalla(),
                 accion: { texto: 'Reintentar', onPress: () => setIntento((i) => i + 1) },
               });
               return (
