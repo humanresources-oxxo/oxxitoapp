@@ -180,7 +180,7 @@ export function VotacionesScreen({ onBack, onCambio }: { onBack: () => void; onC
               <Text style={styles.heroBody}>
                 {abiertas.length
                   ? `${abiertas.length} ${abiertas.length === 1 ? 'votación abierta' : 'votaciones abiertas'}`
-                  : 'No hay votaciones abiertas'}
+                  : 'No hay votaciones abiertas. Cuando se abra una para ti, aparecerá aquí y te llegará un aviso.'}
               </Text>
             </View>
             <View style={styles.heroIcono}>
@@ -214,9 +214,7 @@ export function VotacionesScreen({ onBack, onCambio }: { onBack: () => void; onC
                 onBorrar={() => onBorrar(v)}
               />
             ))
-          ) : (
-            <Aviso titulo="Sin votaciones abiertas" texto="Cuando RH abra una votación para ti, aparecerá aquí y te llegará un aviso." icono="check" />
-          )}
+          ) : null}
 
           {cerradas.length ? (
             <Desplegable
@@ -850,7 +848,7 @@ const styles = StyleSheet.create({
   aviso: { alignItems: 'center', gap: 8, paddingVertical: 28 },
   avisoTitulo: { fontFamily: fontFamily.extrabold, fontSize: 16, color: colors.ink, textAlign: 'center' },
   avisoTexto: { ...type.caption, color: colors.ink2, textAlign: 'center' },
-  avisoBoton: { marginTop: 8, paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: colors.oxRed },
+  avisoBoton: { marginTop: 8, minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radii.pill, backgroundColor: colors.oxRed },
   avisoBotonTexto: { fontFamily: fontFamily.extrabold, fontSize: 13.5, color: colors.white },
 
 });

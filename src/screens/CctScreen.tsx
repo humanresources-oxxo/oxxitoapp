@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   aviso: { alignItems: 'center', gap: 8, paddingVertical: 28 },
   avisoTitulo: { fontFamily: fontFamily.extrabold, fontSize: 16, color: colors.ink, textAlign: 'center' },
   avisoTexto: { ...type.caption, color: colors.ink2, textAlign: 'center', maxWidth: 300 },
-  avisoBoton: { marginTop: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: colors.oxRed },
+  avisoBoton: { marginTop: 6, minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radii.pill, backgroundColor: colors.oxRed },
   avisoBotonTexto: { fontFamily: fontFamily.bold, fontSize: 13.5, color: colors.white },
 
 });

@@ -167,7 +167,7 @@ export function HomeScreen({
         {/* For everyone: the dog peeks over the card's top edge, like on the form. */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Botón de alerta. ¿Necesitas ayuda? Repórtalo directo a Recursos Humanos"
+          accessibilityLabel="Botón de alerta. ¿Necesitas ayuda? Repórtalo directo y te damos seguimiento"
           style={styles.alerta}
           onPress={() => onOpenTab('alerta')}
         >
@@ -267,7 +267,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headerCopy: { flex: 1 },
-  eyebrow: { ...type.eyebrowSm, color: colors.oxRed, marginBottom: 2 },
+  // Neutral: red is kept for actions and alerts.
+  eyebrow: { ...type.eyebrowSm, color: colors.ink3, marginBottom: 2 },
   title: { fontFamily: fontFamily.titulo, fontSize: 25, lineHeight: 30, letterSpacing: -0.2, color: colors.ink },
   content: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 20 },
   ask: {
@@ -343,7 +344,8 @@ const styles = StyleSheet.create({
   alertaCopy: { paddingLeft: 18, paddingRight: 158, paddingVertical: 16 },
   alertaEyebrow: { ...type.eyebrowSm, color: '#FFD2D6' },
   alertaTitle: { fontFamily: fontFamily.titulo, fontSize: 21, lineHeight: 26, color: colors.white, marginTop: 2 },
-  alertaDesc: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,.92)', marginTop: 4 },
+  // The dog's raised paw sits lower than the title: the line under it stops short.
+  alertaDesc: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,.92)', marginTop: 4, marginRight: 28 },
   // Its bottom edge is cut straight and sits on the card's bottom edge; the head sticks out the top.
   alertaPerrito: { position: 'absolute', right: 12, bottom: 0, width: 163, height: 140 },
   // Narrow phones (iPhone SE) or big text: a smaller dog, so "¿Necesitas" fits whole.

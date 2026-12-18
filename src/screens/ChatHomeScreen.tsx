@@ -233,7 +233,7 @@ export function ChatHomeScreen({
           <View style={styles.identity}>
             <EmblemaAvatar size={48} />
             <View>
-              <Text style={styles.eyebrow}>Conasim Plaza Oaxaca</Text>
+              <Text style={styles.eyebrow}>Conasim · Plaza Oaxaca</Text>
               <Text style={styles.title}>Asistente</Text>
               <Text style={styles.subtitle}>{subtitle}</Text>
             </View>
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...type.eyebrowSm,
-    color: colors.oxRed,
+    color: colors.ink3,
     marginBottom: 2,
   },
   title: {

@@ -133,7 +133,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
               <Icon name="check" size={30} color={colors.white} strokeWidth={2.6} />
             </View>
             <Text style={styles.listoTitulo}>Reporte enviado</Text>
-            <Text style={styles.listoTexto}>Recursos Humanos ya recibió tu reporte y le dará seguimiento.</Text>
+            <Text style={styles.listoTexto}>Ya recibimos tu reporte y le daremos seguimiento.</Text>
             <Pressable accessibilityRole="button" style={styles.botonSecundario} onPress={otroReporte}>
               <Text style={styles.botonSecundarioText}>Enviar otro reporte</Text>
             </Pressable>
@@ -156,10 +156,21 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
           <LinearGradient colors={['#B5101D', '#6E0B15', '#2A0709']} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 1 }} style={styles.introFondo} />
           <View style={styles.introCopy}>
             <Text style={styles.introTitulo}>¿Necesitas ayuda?</Text>
-            <Text style={styles.introTexto}>Llega directo a Recursos Humanos y te damos seguimiento.</Text>
+            <Text style={styles.introTexto}>Repórtalo directo y te damos seguimiento.</Text>
           </View>
           <Image source={PERRITO} style={styles.introPerrito} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
+
+        {/* An emergency is not a report: 911 first, in sight and easy to tap. */}
+        <Pressable accessibilityRole="button" accessibilityLabel="Peligro inmediato: llamar al 911" style={styles.emergencia} onPress={() => Linking.openURL('tel:911').catch(() => {})}>
+          <View style={styles.emergenciaIcono}>
+            <Icon name="phone" size={18} color={colors.white} />
+          </View>
+          <Text style={styles.emergenciaTexto}>
+            ¿Peligro inmediato? <Text style={styles.emergenciaFuerte}>Llama al 911</Text>
+          </Text>
+          <Icon name="chevR" size={18} color={colors.rojoTexto} />
+        </Pressable>
 
         <View style={styles.card}>
           <Paso n={1} titulo="¿Qué quieres reportar?" />
@@ -301,7 +312,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
               maxLength={20}
             />
           </View>
-          <Text style={styles.ayuda}>Recursos Humanos te llamará a este número para darte seguimiento.</Text>
+          <Text style={styles.ayuda}>Te llamaremos a este número para darte seguimiento.</Text>
         </View>
 
         {error ? (
@@ -315,13 +326,7 @@ export function AlertaScreen({ onBack }: { onBack: () => void }) {
             <Text style={styles.enviarText}>{enviando ? 'Enviando…' : 'Enviar reporte'}</Text>
           </LinearGradient>
         </Pressable>
-        <Text style={styles.pie}>
-          Solo el tema y la tienda son obligatorios. Si hay peligro inmediato, llama al{' '}
-          <Text style={styles.pieTel} accessibilityRole="link" onPress={() => Linking.openURL('tel:911')}>
-            911
-          </Text>
-          .
-        </Text>
+        <Text style={styles.pie}>Solo el tema y la tienda son obligatorios.</Text>
       </ScrollView>
     </View>
   );
@@ -367,7 +372,7 @@ const styles = StyleSheet.create({
   labelNota: { fontFamily: fontFamily.medium, fontSize: 13, color: colors.ink3 },
   inputWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.line2, borderRadius: radii.md, backgroundColor: colors.card, paddingHorizontal: 14, minHeight: 50 },
   inputWrapLargo: { alignItems: 'flex-start', paddingVertical: 10 },
-  input: { flex: 1, fontFamily: fontFamily.semibold, fontSize: 16, color: colors.ink, paddingVertical: 10 },
+  input: { flex: 1, alignSelf: 'stretch', minHeight: 46, fontFamily: fontFamily.semibold, fontSize: 16, color: colors.ink, paddingVertical: 10 },
   inputLargo: { minHeight: 110, textAlignVertical: 'top', paddingVertical: 0 },
   sugerencia: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radii.md, backgroundColor: colors.field },
   sugerenciaTienda: { fontFamily: fontFamily.bold, fontSize: 14, color: colors.ink },
@@ -379,13 +384,16 @@ const styles = StyleSheet.create({
   fotoQuitar: { position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   botonSecundario: { minHeight: 48, marginTop: 12, borderRadius: radii.pill, borderWidth: 1.5, borderColor: colors.line2, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   botonSecundarioText: { fontFamily: fontFamily.bold, fontSize: 14.5, color: colors.oxRedDark },
-  usarNombre: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.field },
+  usarNombre: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingHorizontal: 14, minHeight: 44, borderRadius: radii.pill, backgroundColor: colors.field },
   usarNombreText: { fontFamily: fontFamily.bold, fontSize: 13, color: colors.oxRedDark },
   error: { fontFamily: fontFamily.bold, fontSize: 13.5, lineHeight: 19, color: '#B5121B', backgroundColor: '#FFF0EE', borderRadius: radii.md, padding: 12 },
   enviar: { minHeight: 56, borderRadius: radii.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, ...shadows.button },
   enviarText: { ...type.button, color: colors.white },
   pie: { ...type.caption, fontSize: 12.5, textAlign: 'center', color: colors.ink3, marginTop: -4 },
-  pieTel: { fontFamily: fontFamily.extrabold, color: colors.rojoTexto, textDecorationLine: 'underline' },
+  emergencia: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: radii.lg, borderWidth: 1.5, borderColor: colors.rojoTexto, backgroundColor: colors.card },
+  emergenciaIcono: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.oxRed },
+  emergenciaTexto: { flex: 1, fontFamily: fontFamily.semibold, fontSize: 14.5, color: colors.ink },
+  emergenciaFuerte: { fontFamily: fontFamily.extrabold, color: colors.rojoTexto },
   listo: { alignItems: 'center', paddingVertical: 28, marginTop: 12 },
   listoIcono: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.ok, alignItems: 'center', justifyContent: 'center' },
   listoTitulo: { fontFamily: fontFamily.titulo, fontSize: 24, color: colors.ink, marginTop: 14 },

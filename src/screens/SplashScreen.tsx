@@ -13,18 +13,33 @@ import { gradients, colors, fontFamily, radii, oscuro } from '../theme/tokens';
 const BRILLO = require('../../assets/images/splash-brillo.png');
 const SOMBRA = require('../../assets/images/splash-sombra.png');
 
-// Same total time as before, so opening the app is not slower.
-const SALIDA = 2300;
-const FIN = 2820;
+// The first time the whole show (2.8 s); after that, the same animation at
+// about half the time (1.3 s), so opening the app every day is not a wait.
+const VISTO = 'oxxito:splashVisto';
+const RAPIDO = (() => {
+  try {
+    const ls = (globalThis as { localStorage?: Storage }).localStorage;
+    if (!ls) return false;
+    const visto = ls.getItem(VISTO) === '1';
+    ls.setItem(VISTO, '1');
+    return visto;
+  } catch {
+    return false;
+  }
+})();
+const T = RAPIDO ? 0.45 : 1;
+const ms = (n: number) => Math.round(n * T);
+const SALIDA = ms(2300);
+const FIN = ms(2820);
 const ANCHO_BARRA = 132;
 
 // Stars around the emblem: where, how big and when each one starts.
 // In the emblem's colors: ray orange, arrow blue and sphere red.
 const [NARANJA, AZUL, ROJO] = oscuro ? ['#FFC24A', '#5BB8F2', '#FF7A5C'] : ['#F59E0B', '#1C8BD6', '#EF4130'];
 const ESTRELLAS = [
-  { top: 14, left: 30, size: 28, color: NARANJA, delay: 650 },
-  { top: 116, right: 14, size: 20, color: AZUL, delay: 950 },
-  { top: 166, left: 36, size: 16, color: ROJO, delay: 1250 },
+  { top: 14, left: 30, size: 28, color: NARANJA, delay: ms(650) },
+  { top: 116, right: 14, size: 20, color: AZUL, delay: ms(950) },
+  { top: 166, left: 36, size: 16, color: ROJO, delay: ms(1250) },
 ];
 
 export function SplashScreen({ onDone }: { onDone: () => void }) {
@@ -49,10 +64,10 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
     const animar = () => {
       // Emblem: springs up into place over its halo.
       Animated.spring(v.entra, { toValue: 1, damping: 9, stiffness: 110, mass: 0.8, ...nativo }).start();
-      Animated.timing(v.halo, { toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.4)), ...nativo }).start();
+      Animated.timing(v.halo, { toValue: 1, duration: ms(520), easing: Easing.out(Easing.back(1.4)), ...nativo }).start();
 
       // Then it floats gently for as long as the splash is up.
-      luego(650, () => {
+      luego(ms(650), () => {
         const flotar = Animated.loop(
           Animated.sequence([
             Animated.timing(v.flota, { toValue: 1, duration: 850, easing: Easing.inOut(Easing.sin), ...nativo }),
@@ -79,17 +94,17 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       );
 
       // Logo, then its line, then the bar that fills until the app opens.
-      luego(450, () => Animated.timing(v.logo, { toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), ...nativo }).start());
-      luego(800, () => Animated.timing(v.lema, { toValue: 1, duration: 380, easing: Easing.out(Easing.cubic), ...nativo }).start());
-      luego(500, () => Animated.timing(v.barra, { toValue: 1, duration: SALIDA - 600, easing: Easing.inOut(Easing.cubic), ...nativo }).start());
+      luego(ms(450), () => Animated.timing(v.logo, { toValue: 1, duration: ms(480), easing: Easing.out(Easing.cubic), ...nativo }).start());
+      luego(ms(800), () => Animated.timing(v.lema, { toValue: 1, duration: ms(380), easing: Easing.out(Easing.cubic), ...nativo }).start());
+      luego(ms(500), () => Animated.timing(v.barra, { toValue: 1, duration: SALIDA - ms(600), easing: Easing.inOut(Easing.cubic), ...nativo }).start());
 
-      luego(SALIDA, () => Animated.timing(v.sale, { toValue: 1, duration: 420, easing: Easing.in(Easing.cubic), ...nativo }).start());
+      luego(SALIDA, () => Animated.timing(v.sale, { toValue: 1, duration: ms(420), easing: Easing.in(Easing.cubic), ...nativo }).start());
       luego(FIN, onDone);
     };
 
     const quieto = () => {
       [v.entra, v.halo, v.logo, v.lema, v.barra].forEach((x) => x.setValue(1));
-      luego(1500, onDone);
+      luego(ms(1500), onDone);
     };
 
     const consulta = AccessibilityInfo.isReduceMotionEnabled?.();
